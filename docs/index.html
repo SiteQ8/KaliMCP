@@ -42,7 +42,7 @@ body{font-family:var(--f);background:var(--bg);color:var(--tx);min-height:100vh;
 <div style="display:inline-flex;gap:6px;padding:4px 14px;border-radius:20px;background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.2);font-size:.6rem;color:var(--green);font-family:var(--mono);margin-bottom:14px">🐉 Kali Linux + Model Context Protocol</div>
 <h1><span class="g">Kali</span><span class="r">MCP</span></h1>
 <p class="hero-sub">Automate Kali Linux pentesting with MCP — 27 tools, SSH/reverse shell management, Docker test mode. For CTFs, security research, and automated reporting.</p>
-<div style="font-size:.65rem;color:var(--t3)">Ali AlEnezi · @SiteQ8 · NBK Group 🇰🇼</div>
+<div style="font-size:.65rem;color:var(--t3)">Ali AlEnezi · @SiteQ8 🇰🇼</div>
 </div>
 <div class="tabs"><div class="tab on" onclick="sT(this,'o')">📊 Overview</div><div class="tab" onclick="sT(this,'t')">🔧 27 Tools</div><div class="tab" onclick="sT(this,'d')">🎯 Demo</div><div class="tab" onclick="sT(this,'s')">🐚 Shells</div><div class="tab" onclick="sT(this,'l')">🐳 Docker Labs</div><div class="tab" onclick="sT(this,'q')">⚡ Quick Start</div></div>
 <div id="c"></div>
@@ -96,7 +96,7 @@ var tools=[
 c.innerHTML=tools.map(function(t){return '<div class="tool"><div class="tool-n" style="color:'+t.c+'">'+t.n+' <span class="badge" style="background:'+t.c+'20;color:'+t.c+'">'+t.cat+'</span></div><div class="tool-d">'+t.d+'</div></div>'}).join('')}
 
 function rD(){var c=document.getElementById('c');
-c.innerHTML='<div class="card"><div class="card-title">🎯 Full Pentest Agent Simulation</div><div style="display:flex;gap:8px;margin-bottom:10px"><input class="demo-input" id="dt" value="10.10.10.1" style="flex:1" placeholder="Target IP or domain"><button class="btn" onclick="runPentestDemo()">▶ Launch Pentest</button></div><div class="terminal" id="do" style="min-height:380px"><span style="color:var(--t2)">Enter target and click Launch.</span></div></div>'}
+c.innerHTML='<div class="card"><div class="card-title">🎯 Full Pentest Agent Simulation</div><p style="font-size:.7rem;color:var(--t3);margin-bottom:10px">Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional.</p><div style="display:flex;gap:8px;margin-bottom:10px"><input class="demo-input" id="dt" value="10.10.10.1" style="flex:1" placeholder="Target IP or domain"><button class="btn" onclick="runPentestDemo()">▶ Launch Pentest</button></div><div class="terminal" id="do" style="min-height:380px"><span style="color:var(--t2)">Enter target and click Launch.</span></div></div>'}
 
 var steps=[
 {d:300,t:'<span style="color:var(--green)">[KaliMCP]</span> <span style="color:var(--cyan)">Initializing automated pentest agent...</span>'},

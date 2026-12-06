@@ -149,10 +149,16 @@ This tool is for **authorized security testing only**. Always obtain written per
 
 ---
 
+## Demo data
+
+Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional. This covers the pentest simulation on the web page; the MCP server itself returns real tool output.
+
+بيانات تجريبية: النتائج المعروضة هنا عينات ثابتة مضمّنة في الشيفرة لتوضيح طريقة عمل الأداة فقط، وكل العلامات التجارية والنطاقات والجهات الواردة فيها وهمية.
+
 ## Author
 
 **Ali AlEnezi** · [@SiteQ8](https://github.com/SiteQ8) · [3li.info](https://3li.info)
 
-Security Architecture Principal · National Bank of Kuwait (NBK Group) 🇰🇼
+Security Architecture Principal 🇰🇼
 
 GPEN · GWEB · GDSA · GICSP · GCCC · PCI DSS Professional
