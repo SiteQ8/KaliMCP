@@ -81,6 +81,13 @@ class Report(unittest.TestCase):
             for findings, words in (([], "0 findings"), ([{"severity": "HIGH"}], "1 finding:"), ([{"severity": "LOW"}] * 2, "2 findings")):
                 self.assertIn(words, server.generate_report("10.10.10.5", findings)["executive_summary"])
 
+    def test_the_whole_is_rated_by_the_worst_finding(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(server, "RESULTS_DIR", folder):
+            for levels, rating in (([], "NONE"), (["INFO"], "INFO"), (["LOW", "MEDIUM"], "MEDIUM"), (["HIGH", "LOW"], "HIGH"), (["high"], "HIGH"), (["MEDIUM", "CRITICAL"], "CRITICAL")):
+                report = server.generate_report("10.10.10.5", [{"severity": level} for level in levels])
+                self.assertEqual(report["risk_rating"], rating, levels)
+                self.assertEqual(sum(report["statistics"][k] for k in ("critical", "high", "medium", "low", "info")), len(levels))
+
 
 class Registry(unittest.TestCase):
     def test_every_tool_in_the_list_can_be_called(self):

@@ -299,7 +299,8 @@ def file_download(url, output=None):
 # the report
 
 def generate_report(target, findings, report_type="json"):
-    """Counts the findings by severity, rates the whole and saves the report"""
+    """Counts the findings by severity, rates the whole by the worst of them and saves the report"""
+    levels = [str(f.get("severity", "")).upper() for f in findings]
     report = {
         "title": f"KaliMCP penetration test report, {target}",
         "generated_by": f"KaliMCP v{VERSION}, a tool by Ali AlEnezi (@SiteQ8)",
@@ -309,20 +310,21 @@ def generate_report(target, findings, report_type="json"):
         "findings": findings,
         "statistics": {
             "total_findings": len(findings),
-            "critical": sum(1 for f in findings if f.get("severity") == "CRITICAL"),
-            "high": sum(1 for f in findings if f.get("severity") == "HIGH"),
-            "medium": sum(1 for f in findings if f.get("severity") == "MEDIUM"),
-            "low": sum(1 for f in findings if f.get("severity") == "LOW"),
-            "info": sum(1 for f in findings if f.get("severity") == "INFO")
+            "critical": levels.count("CRITICAL"),
+            "high": levels.count("HIGH"),
+            "medium": levels.count("MEDIUM"),
+            "low": levels.count("LOW"),
+            "info": levels.count("INFO")
         },
-        "risk_rating": "UNKNOWN"
+        "risk_rating": "NONE"
     }
     
+    # the whole is as serious as the worst of its findings
     stats = report["statistics"]
-    if stats["critical"] > 0: report["risk_rating"] = "CRITICAL"
-    elif stats["high"] > 2: report["risk_rating"] = "HIGH"
-    elif stats["high"] > 0: report["risk_rating"] = "MEDIUM"
-    else: report["risk_rating"] = "LOW"
+    for level in ("critical", "high", "medium", "low", "info"):
+        if stats[level]:
+            report["risk_rating"] = level.upper()
+            break
     
     report["executive_summary"] = (
         f"The test of {target} gave {stats['total_findings']} {'finding' if stats['total_findings'] == 1 else 'findings'}: "

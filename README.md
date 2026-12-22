@@ -82,7 +82,7 @@ In the order of a test. The command is the one a tool runs with its usual settin
 | **Files, report and practice** | | |
 | `file_upload` | Returns four ways to move a file, and moves nothing | |
 | `file_download` | Saves a file from an address | `curl -sL -o FILE URL` |
-| `generate_report` | Counts the findings you pass to it by severity, rates the whole and saves a JSON report | |
+| `generate_report` | Counts the findings you pass to it by severity, rates the whole by the worst of them and saves a JSON report | |
 | `docker_lab_setup` | Returns the commands of the practice targets below | |
 
 Each command is stopped after a set time, from 10 seconds to 5 minutes, and its output is cut at 8,000 characters. Reports and downloads go to `results`.

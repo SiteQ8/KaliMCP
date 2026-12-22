@@ -157,7 +157,7 @@ pre .k { color: var(--cmd); } pre .n { color: var(--num); }
     <span class="k">"high"</span>: <span class="n">1</span>, <span class="k">"medium"</span>: <span class="n">1</span>,
     <span class="k">"low"</span>: <span class="n">1</span>, <span class="k">"info"</span>: <span class="n">0</span>
   },
-  <span class="k">"risk_rating"</span>: "MEDIUM"
+  <span class="k">"risk_rating"</span>: "HIGH"
 }</code></pre>
       </div>
     </div>
@@ -221,7 +221,7 @@ pre .k { color: var(--cmd); } pre .n { color: var(--num); }
           <div class="set" id="files"><h3>Files and report</h3><dl>
             <div><dt>file_upload</dt><dd>Returns four ways to move a file, and moves nothing.</dd></div>
             <div><dt>file_download</dt><dd>Saves a file from an address. <code>curl -sL -o FILE URL</code></dd></div>
-            <div><dt>generate_report</dt><dd>Counts the findings you pass to it by severity, rates the whole and saves a JSON report.</dd></div>
+            <div><dt>generate_report</dt><dd>Counts the findings you pass to it by severity, rates the whole by the worst of them and saves a JSON report.</dd></div>
           </dl></div>
           <div class="set" id="lab"><h3>Practice</h3><dl>
             <div><dt>docker_lab_setup</dt><dd>Returns the commands of the five practice targets below, and says whether Docker is installed.</dd></div>
