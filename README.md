@@ -119,7 +119,7 @@ docker run -d --name hackazon -p 127.0.0.1:8084:80 ianwijaya/hackazon
 
 KaliMCP is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a tool changes its options or a practice application is abandoned, the list is corrected here, so the book does not send its reader to something that no longer works. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The list is corrected whenever a tool changes its options or a practice application is abandoned, so the book does not send its reader to something that no longer works. It adds:
 
 - The tools of a penetration test in working order, from reconnaissance to the report (chapter 20, Offensive Security and Assurance)
 - Five deliberately weak applications for a student to practise on (chapter 21, People, Culture and Workforce)
@@ -141,7 +141,7 @@ The [About page](https://siteq8.github.io/KaliMCP/about/) shows where each of th
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-حين يتغير أمر في أداة أو يتوقف أحد تطبيقات التدريب تصحح القائمة هنا، فلا يحيل الكتاب قارئه إلى ما لم يعد يعمل.
+تصحح القائمة كلما تغير أمر في أداة أو توقف أحد تطبيقات التدريب، فلا يحيل الكتاب قارئه إلى ما لم يعد يعمل.
 
 - أدوات اختبار الاختراق بترتيب عملها، من الاستطلاع إلى التقرير (الفصل 9، أمن التطبيقات والتطوير الآمن)
 - ما يقدر عليه نموذج لغوي حين يعطى أدوات حقيقية وما يجب أن يقيد (الفصل 18، الذكاء الاصطناعي وأمن المعلومات)
