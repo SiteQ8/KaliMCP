@@ -40,11 +40,11 @@ curl http://localhost:7070 -d '{
 
 - **Keep it to yourself.** The server listens on this machine only, and refuses requests that come from another website. It asks for no password, so if you open it to other machines with `--host`, do that inside a virtual machine on a closed network.
 - **Watch what a model asks for.** The server does what it is told and asks for no approval. If a language model is on the other end, let a person confirm each call that touches a target.
-- **It speaks part of the protocol.** The server answers two methods of MCP, `tools/list` and `tools/call`, as plain JSON over HTTP. A client that expects the full handshake needs a small bridge.
+- **It speaks part of the protocol.** MCP is the Model Context Protocol, by which a language model calls tools. The server answers two of its methods, `tools/list` and `tools/call`, as plain JSON over HTTP. A client that expects the full handshake needs a small bridge.
 
 ## The tools
 
-In the order of a test. `TARGET`, `DOMAIN` and `URL` stand for what you pass in.
+In the order of a test. The command is the one a tool runs with its usual settings, and `TARGET`, `DOMAIN` and `URL` stand for what you pass in.
 
 | Tool | What it does | What it runs |
 |---|---|---|
@@ -60,7 +60,7 @@ In the order of a test. `TARGET`, `DOMAIN` and `URL` stand for what you pass in.
 | **Web applications** | | |
 | `whatweb_scan` | The software a site runs on | `whatweb -a 3 URL` |
 | `nikto_scan` | Known faults of a web server | `nikto -h TARGET -C all -maxtime 120s` |
-| `gobuster_scan` | Folders, names or virtual hosts from a word list | `gobuster dir -u URL -w common.txt -t 50 --no-error` |
+| `gobuster_scan` | Folders or virtual hosts from a word list | `gobuster dir -u URL -w common.txt -t 50 --no-error` |
 | `dirb_scan` | Folders from a word list, one request after another | `dirb URL common.txt -r -z 10` |
 | `wfuzz_scan` | Puts each word of a list where the address says FUZZ | `wfuzz -c -z file,common.txt --hc 404 URL` |
 | `sqlmap_scan` | Tests a parameter for SQL injection at the lowest risk | `sqlmap -u URL --batch --level=1 --risk=1 --threads=5` |
@@ -73,7 +73,7 @@ In the order of a test. `TARGET`, `DOMAIN` and `URL` stand for what you pass in.
 | `hydra_attack` | Tries a file of passwords on a login service, for one name or for a file of names | `hydra -t 4 -w 5 -l NAME -P PASSWORDS TARGET SERVICE` |
 | **Sessions** | | |
 | `ssh_connect` | Keeps an SSH command under a name, without connecting | |
-| `ssh_exec` | Runs one command over that connection. It needs a key, since it cannot type a password | |
+| `ssh_exec` | Runs one command over that connection. It needs a key, since it cannot type a password, and it does not check the key of the host | |
 | `reverse_shell_listener` | Returns a listener command and one-line shells for this machine’s address, as text | |
 | `list_sessions` | Lists the names kept so far | |
 | **On a machine** | | |
@@ -92,25 +92,25 @@ Each command is stopped after a set time, from 10 seconds to 5 minutes, and its 
 Applications that were made weak for teaching. Each command keeps the target on your own machine, because nobody else should reach it.
 
 ```bash
-# DVWA, login admin, password
+# DVWA, name admin, password password
 docker run -d --name dvwa -p 127.0.0.1:8081:80 vulnerables/web-dvwa
 
-# OWASP Juice Shop
+# OWASP Juice Shop, where you make an account first
 docker run -d --name juiceshop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
 
-# OWASP WebGoat, at http://localhost:8083/WebGoat
+# OWASP WebGoat, at http://localhost:8083/WebGoat, where you make an account first
 docker run -d --name webgoat -p 127.0.0.1:8083:8080 webgoat/webgoat
 
-# Metasploitable 2, login msfadmin, msfadmin
+# Metasploitable 2, name msfadmin, password msfadmin
 docker run -d --name metasploitable -p 127.0.0.1:8082:80 -p 127.0.0.1:2222:22 tleemcjr/metasploitable2
 
-# Hackazon, login test@test.com, test
+# Hackazon, name test@test.com, password test
 docker run -d --name hackazon -p 127.0.0.1:8084:80 ianwijaya/hackazon
 ```
 
 ## Work on it
 
-`python3 -m unittest discover tests` reads the command each tool would run, and runs none of them.
+`python3 -m unittest discover tests` reads the command each tool would run, compares it with the one on the page, and runs none of them.
 
 <!-- about -->
 ## The author and the book

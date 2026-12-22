@@ -52,6 +52,7 @@ code { font-size: .875em; }
 .nav { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 400 .9375rem/1.3 var(--face); text-decoration: none; white-space: nowrap; cursor: pointer; }
 .nav:hover { color: var(--blue); text-decoration: underline; }
 .nav:active, .btn:active { opacity: .8; }
+.nw { white-space: nowrap; }
 
 .head { padding-block: clamp(40px, 5vw, 72px); }
 .head .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 40px var(--gap); align-items: center; }
@@ -105,7 +106,7 @@ pre .k { color: var(--cmd); } pre .n { color: var(--num); }
   .nav.in { display: none; }
   .four { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .set div { grid-template-columns: minmax(0, 1fr); }
-  pre { padding: 16px; font-size: .8125rem; }
+  pre { padding: 16px; font-size: .8125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
@@ -142,15 +143,19 @@ pre .k { color: var(--cmd); } pre .n { color: var(--num); }
   "method": "tools/call",
   "params": {
     "name": "generate_report",
-    "arguments": { "target": "10.10.10.5", "findings": [ … ] }
+    "arguments": {
+      "target": "10.10.10.5",
+      "findings": [ … ]
+    }
   }
 }'</code></pre>
-        <p>Its answer, for three invented findings</p>
+        <p>Its answer for three invented findings, shortened</p>
         <pre tabindex="0" aria-label="The answer"><code>{
   <span class="k">"title"</span>: "KaliMCP penetration test report, 10.10.10.5",
   <span class="k">"statistics"</span>: {
     <span class="k">"total_findings"</span>: <span class="n">3</span>, <span class="k">"critical"</span>: <span class="n">0</span>,
-    <span class="k">"high"</span>: <span class="n">1</span>, <span class="k">"medium"</span>: <span class="n">1</span>, <span class="k">"low"</span>: <span class="n">1</span>, <span class="k">"info"</span>: <span class="n">0</span>
+    <span class="k">"high"</span>: <span class="n">1</span>, <span class="k">"medium"</span>: <span class="n">1</span>,
+    <span class="k">"low"</span>: <span class="n">1</span>, <span class="k">"info"</span>: <span class="n">0</span>
   },
   <span class="k">"risk_rating"</span>: "MEDIUM"
 }</code></pre>
@@ -161,7 +166,7 @@ pre .k { color: var(--cmd); } pre .n { color: var(--num); }
   <section class="part" id="tools" aria-labelledby="tools-h">
     <div class="wrap">
       <h2 id="tools-h">The 28 tools, and what each one runs</h2>
-      <p class="intro">They follow the order of a test, from looking to reporting. Under each is the command the server builds, so nothing runs that you have not seen.</p>
+      <p class="intro">They follow the order of a test, from looking to reporting. The command under a tool is the one it runs with its usual settings.</p>
       <div class="ref">
         <nav class="index" aria-label="Groups of tools">
           <a href="#recon">Reconnaissance <span>5</span></a>
@@ -177,7 +182,7 @@ pre .k { color: var(--cmd); } pre .n { color: var(--num); }
         <div>
           <div class="set" id="recon"><h3>Reconnaissance</h3><dl>
             <div><dt>nmap_scan</dt><dd>Ports and services of a host. Eight profiles: quick, default, full, udp, stealth, vuln, os and aggressive. <code>nmap -sV -sC -T4 TARGET</code></dd></div>
-            <div><dt>masscan_scan</dt><dd>Every port of a host, at 1,000 packets a second. <code>masscan TARGET -p1-65535 --rate=1000 --open-only</code></dd></div>
+            <div><dt>masscan_scan</dt><dd>Every port of a host, at 1,000 packets a second. <code>masscan TARGET -p1-65535 --rate=1000 <span class="nw">--open-only</span></code></dd></div>
             <div><dt>dns_enum</dt><dd>The DNS records of a domain, with dnsenum, dnsrecon or fierce. <code>dnsenum --noreverse DOMAIN</code></dd></div>
             <div><dt>whois_lookup</dt><dd>Who registered a domain or an address. <code>whois TARGET</code></dd></div>
             <div><dt>theharvester</dt><dd>Addresses and names a domain has left in public sources. <code>theHarvester -d DOMAIN -b all -l 200</code></dd></div>
@@ -189,7 +194,7 @@ pre .k { color: var(--cmd); } pre .n { color: var(--num); }
           <div class="set" id="web"><h3>Web applications</h3><dl>
             <div><dt>whatweb_scan</dt><dd>The software a site runs on. <code>whatweb -a 3 URL</code></dd></div>
             <div><dt>nikto_scan</dt><dd>Known faults of a web server, for two minutes at most. <code>nikto -h TARGET -C all -maxtime 120s</code></dd></div>
-            <div><dt>gobuster_scan</dt><dd>Folders, names or virtual hosts from a word list. <code>gobuster dir -u URL -w common.txt -t 50 --no-error</code></dd></div>
+            <div><dt>gobuster_scan</dt><dd>Folders or virtual hosts from a word list. <code>gobuster dir -u URL -w common.txt -t 50 <span class="nw">--no-error</span></code></dd></div>
             <div><dt>dirb_scan</dt><dd>Folders from a word list, one request after another. <code>dirb URL common.txt -r -z 10</code></dd></div>
             <div><dt>wfuzz_scan</dt><dd>Puts each word of a list where the address says FUZZ. <code>wfuzz -c -z file,common.txt --hc 404 URL</code></dd></div>
             <div><dt>sqlmap_scan</dt><dd>Tests a parameter for SQL injection at the lowest risk. <code>sqlmap -u URL --batch --level=1 --risk=1 --threads=5</code></dd></div>
@@ -205,7 +210,7 @@ pre .k { color: var(--cmd); } pre .n { color: var(--num); }
           </dl></div>
           <div class="set" id="sessions"><h3>Sessions</h3><dl>
             <div><dt>ssh_connect</dt><dd>Keeps an SSH command under a name. It does not connect.</dd></div>
-            <div><dt>ssh_exec</dt><dd>Runs one command over that connection. It needs a key, since it cannot type a password.</dd></div>
+            <div><dt>ssh_exec</dt><dd>Runs one command over that connection. It needs a key, since it cannot type a password, and it does not check the key of the host.</dd></div>
             <div><dt>reverse_shell_listener</dt><dd>Returns a listener command and one-line shells for this machine’s address, as text. It starts nothing.</dd></div>
             <div><dt>list_sessions</dt><dd>Lists the names kept so far.</dd></div>
           </dl></div>
@@ -243,16 +248,16 @@ pre .k { color: var(--cmd); } pre .n { color: var(--num); }
       <h2 id="labs-h">Five targets to practise on</h2>
       <p class="intro">Applications that were made weak for teaching. Each command keeps the target on your own machine, because nobody else should reach it.</p>
       <ul class="labs">
-        <li><div><h3>DVWA</h3><p>The classic faults of a web application, at several levels of difficulty. Login: admin, password.</p></div><pre tabindex="0" aria-label="Command for DVWA"><code>docker run -d --name dvwa \
+        <li><div><h3>DVWA</h3><p>The classic faults of a web application, at several levels of difficulty. Name <code>admin</code>, password <code>password</code>.</p></div><pre tabindex="0" aria-label="Command for DVWA"><code>docker run -d --name dvwa \
   -p 127.0.0.1:8081:80 vulnerables/web-dvwa</code></pre></li>
         <li><div><h3>OWASP Juice Shop</h3><p>A modern shop with faults in its pages and its API. Make an account first.</p></div><pre tabindex="0" aria-label="Command for Juice Shop"><code>docker run -d --name juiceshop \
   -p 127.0.0.1:3000:3000 bkimminich/juice-shop</code></pre></li>
         <li><div><h3>OWASP WebGoat</h3><p>Lessons that explain each fault before you try it. Make an account first.</p></div><pre tabindex="0" aria-label="Command for WebGoat"><code>docker run -d --name webgoat \
   -p 127.0.0.1:8083:8080 webgoat/webgoat</code></pre></li>
-        <li><div><h3>Metasploitable 2</h3><p>A whole Linux machine with old services. Login: msfadmin, msfadmin.</p></div><pre tabindex="0" aria-label="Command for Metasploitable 2"><code>docker run -d --name metasploitable \
+        <li><div><h3>Metasploitable 2</h3><p>A whole Linux machine with old services. Name <code>msfadmin</code>, password <code>msfadmin</code>.</p></div><pre tabindex="0" aria-label="Command for Metasploitable 2"><code>docker run -d --name metasploitable \
   -p 127.0.0.1:8082:80 -p 127.0.0.1:2222:22 \
   tleemcjr/metasploitable2</code></pre></li>
-        <li><div><h3>Hackazon</h3><p>A shop with the faults of a real one. Login: test@test.com, test.</p></div><pre tabindex="0" aria-label="Command for Hackazon"><code>docker run -d --name hackazon \
+        <li><div><h3>Hackazon</h3><p>A shop with the faults of a real one. Name <code>test@test.com</code>, password <code>test</code>.</p></div><pre tabindex="0" aria-label="Command for Hackazon"><code>docker run -d --name hackazon \
   -p 127.0.0.1:8084:80 ianwijaya/hackazon</code></pre></li>
       </ul>
     </div>
@@ -261,7 +266,8 @@ pre .k { color: var(--cmd); } pre .n { color: var(--num); }
   <section class="part" id="run" aria-labelledby="run-h">
     <div class="wrap">
       <h2 id="run-h">Run it</h2>
-      <p class="intro">It needs Python 3.9 or later and no library. Most of the tools come with Kali Linux, and one that is missing answers with an error. The server answers two methods of MCP, tools/list and tools/call, as plain JSON over HTTP, so a client that expects the full handshake needs a small bridge.</p>
+      <p class="intro">It needs Python 3.9 or later and no library. Most of the tools come with Kali Linux, and one that is missing answers with an error.</p>
+      <p class="intro">MCP is the Model Context Protocol, by which a language model calls tools. The server answers two of its methods, <code>tools/list</code> and <code>tools/call</code>, as plain JSON over HTTP, so a client that expects the full handshake needs a small bridge.</p>
       <div class="two">
         <div><h3>Start the server</h3><pre tabindex="0" aria-label="Commands to start the server"><code>git clone https://github.com/SiteQ8/KaliMCP.git
 cd KaliMCP
@@ -300,7 +306,7 @@ python3 scripts/kalimcp_server.py --port 7070</code></pre></div>
     <p class="sq-n"></p>
     <div aria-live="polite">
       <div class="sq-step" data-at="#talk" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الطلب وجوابه</span><span data-l="en" lang="en" dir="ltr">A call and its answer</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هكذا تستدعى الأداة باسمها، وهذا ما يعود منها.</span><span data-l="en" lang="en" dir="ltr">This is how a tool is called by its name, and what comes back.</span></p></div>
-      <div class="sq-step" data-at="#tools" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأدوات وأوامرها</span><span data-l="en" lang="en" dir="ltr">The tools and their commands</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اختر المجموعة من القائمة، ثم اقرأ الأمر الذي ينفذ فعلا.</span><span data-l="en" lang="en" dir="ltr">Choose a group from the list, then read the command that really runs.</span></p></div>
+      <div class="sq-step" data-at="#tools" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأدوات وأوامرها</span><span data-l="en" lang="en" dir="ltr">The tools and their commands</span></h2><p><span data-l="ar" lang="ar" dir="rtl">الأدوات مرتبة على مراحل الاختبار، وتحت الأداة الأمر الذي تنفذه بإعداداتها المعتادة.</span><span data-l="en" lang="en" dir="ltr">The tools follow the order of a test. Under a tool is the command it runs with its usual settings.</span></p></div>
       <div class="sq-step" data-at="#before" hidden><h2><span data-l="ar" lang="ar" dir="rtl">قبل أن تصله بشيء</span><span data-l="en" lang="en" dir="ltr">Before you connect anything</span></h2><p><span data-l="ar" lang="ar" dir="rtl">لا يطلب الخادم كلمة مرور ولا موافقة، لذلك لا يستقبل إلا ما يأتي من جهازك.</span><span data-l="en" lang="en" dir="ltr">The server asks for no password and no approval, so it only hears your own machine.</span></p></div>
       <div class="sq-step" data-at="#labs" hidden><h2><span data-l="ar" lang="ar" dir="rtl">أهداف للتدريب</span><span data-l="en" lang="en" dir="ltr">Practice targets</span></h2><p><span data-l="ar" lang="ar" dir="rtl">خمسة تطبيقات صنعت ضعيفة للتعليم، وتبقى داخل جهازك.</span><span data-l="en" lang="en" dir="ltr">Five applications made weak for teaching, which stay on your own machine.</span></p></div>
       <div class="sq-step" data-at="#run" hidden><h2><span data-l="ar" lang="ar" dir="rtl">التشغيل</span><span data-l="en" lang="en" dir="ltr">Run it</span></h2><p><span data-l="ar" lang="ar" dir="rtl">شغل الخادم، ثم اسأله عما عنده من أدوات.</span><span data-l="en" lang="en" dir="ltr">Start the server, then ask it which tools it has.</span></p></div>

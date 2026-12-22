@@ -1,7 +1,9 @@
 """Tests that run no tool: each command is only read. python3 -m unittest discover tests"""
 
+import html
 import importlib.util
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -56,6 +58,28 @@ class Ssh(unittest.TestCase):
         self.assertNotIn("password", answer["note"])
         self.assertEqual(call("ssh_exec", session_id=answer["session_id"], command="id -u")["command"],
                          "ssh -o StrictHostKeyChecking=no -p 22 -i lab.key lab@192.168.56.11 'id -u'")
+
+
+class Page(unittest.TestCase):
+    WORDS = {"target": "TARGET", "domain": "DOMAIN", "url": "URL", "query": "QUERY", "hash_value": "HASH", "hashfile": "FILE",
+             "output": "FILE", "user": "NAME", "passlist": "PASSWORDS", "service": "SERVICE"}
+
+    def test_the_commands_on_the_page_are_those_the_server_builds(self):
+        with open(os.path.join(os.path.dirname(os.path.dirname(SERVER)), "docs", "index.html"), encoding="utf-8") as f:
+            page = f.read()
+        shown = re.findall(r"<dt>(\w+)</dt><dd>[^\n]*?<code>(.*?)</code></dd>", page)
+        self.assertGreater(len(shown), 15)
+        for name, code in shown:
+            built = call(name, **{k: v for k, v in self.WORDS.items() if k in server.TOOLS[name]["parameters"]})["command"]
+            built = re.sub(r"/usr/share/wordlists/(dirb/)?", "", built).split(" && ")[0].replace("'", '"')
+            self.assertEqual(html.unescape(re.sub(r"<[^>]+>", "", code)), built, name)
+
+
+class Report(unittest.TestCase):
+    def test_one_finding_is_one_finding(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(server, "RESULTS_DIR", folder):
+            for findings, words in (([], "0 findings"), ([{"severity": "HIGH"}], "1 finding:"), ([{"severity": "LOW"}] * 2, "2 findings")):
+                self.assertIn(words, server.generate_report("10.10.10.5", findings)["executive_summary"])
 
 
 class Registry(unittest.TestCase):
