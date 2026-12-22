@@ -70,7 +70,7 @@ In the order of a test. `TARGET`, `DOMAIN` and `URL` stand for what you pass in.
 | **Passwords** | | |
 | `hashid` | Names the kind of a hash | `hashid HASH` |
 | `john_crack` | Tries a word list on a file of hashes | `john --wordlist=rockyou.txt FILE` |
-| `hydra_attack` | Tries a file of names and a file of passwords on a login service | `hydra -t 4 -w 5 -L NAMES -P PASSWORDS TARGET SERVICE` |
+| `hydra_attack` | Tries a file of passwords on a login service, for one name or for a file of names | `hydra -t 4 -w 5 -l NAME -P PASSWORDS TARGET SERVICE` |
 | **Sessions** | | |
 | `ssh_connect` | Keeps an SSH command under a name, without connecting | |
 | `ssh_exec` | Runs one command over that connection. It needs a key, since it cannot type a password | |
@@ -107,6 +107,10 @@ docker run -d --name metasploitable -p 127.0.0.1:8082:80 -p 127.0.0.1:2222:22 tl
 # Hackazon, login test@test.com, test
 docker run -d --name hackazon -p 127.0.0.1:8084:80 ianwijaya/hackazon
 ```
+
+## Work on it
+
+`python3 -m unittest discover tests` reads the command each tool would run, and runs none of them.
 
 <!-- about -->
 ## The author and the book

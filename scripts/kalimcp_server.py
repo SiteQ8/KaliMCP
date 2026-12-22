@@ -217,7 +217,7 @@ def enumerate_system():
 # ═══ SHELL MANAGEMENT ═══
 
 def ssh_connect(host, user, password=None, key=None, port=22):
-    """Initiate SSH connection info (for agent to use)"""
+    """Keep an SSH command under a name, for ssh_exec. Nothing connects yet, and a password is not kept"""
     cmd_parts = [f"ssh -o StrictHostKeyChecking=no -p {q(str(port))}"]
     if key: cmd_parts.append(f"-i {q(key)}")
     cmd_parts.append(q(f"{user}@{host}"))
@@ -234,7 +234,8 @@ def ssh_connect(host, user, password=None, key=None, port=22):
         "ssh_command": " ".join(cmd_parts),
         "sshpass_command": f"sshpass -p {q(password)} {' '.join(cmd_parts)}" if password else None,
         "status": "ready",
-        "note": "Use ssh_exec to run commands on this session"
+        "note": ("ssh_exec cannot type a password. Give a key, or run sshpass_command yourself" if password and not key
+                 else "Use ssh_exec to run commands on this session, with the key you gave or the one ssh finds by itself")
     }
 
 def ssh_exec(session_id, command):
@@ -404,7 +405,7 @@ TOOLS = {
     "wfuzz_scan": {"description": "Wfuzz web application fuzzer", "parameters": {"url": {"type": "string"}, "wordlist": {"type": "string"}}, "category": "web"},
     # Exploitation
     "searchsploit": {"description": "Search the local copy of Exploit-DB", "parameters": {"query": {"type": "string"}}, "category": "exploit"},
-    "hydra_attack": {"description": "Hydra brute-force (SSH, FTP, HTTP, etc.)", "parameters": {"target": {"type": "string"}, "service": {"type": "string"}, "user": {"type": "string"}, "passlist": {"type": "string"}}, "category": "exploit"},
+    "hydra_attack": {"description": "Tries a file of passwords (passlist) on a login service such as SSH or FTP, for one name (user) or a file of names (userlist)", "parameters": {"target": {"type": "string"}, "service": {"type": "string"}, "user": {"type": "string"}, "userlist": {"type": "string"}, "passlist": {"type": "string"}}, "category": "exploit"},
     "msf_search": {"description": "Metasploit module search", "parameters": {"query": {"type": "string"}}, "category": "exploit"},
     # Password
     "john_crack": {"description": "John the Ripper password cracking", "parameters": {"hashfile": {"type": "string"}, "wordlist": {"type": "string"}, "format": {"type": "string"}}, "category": "password"},
@@ -416,8 +417,8 @@ TOOLS = {
     "enumerate_system": {"description": "Local system enumeration (users, SUID, cron, network, processes)", "parameters": {}, "category": "postexploit"},
     "linpeas": {"description": "Download LinPEAS privilege escalation scanner", "parameters": {}, "category": "postexploit"},
     # Shell Management
-    "ssh_connect": {"description": "Initiate SSH connection", "parameters": {"host": {"type": "string"}, "user": {"type": "string"}, "password": {"type": "string"}, "key": {"type": "string"}, "port": {"type": "integer", "default": 22}}, "category": "shell"},
-    "ssh_exec": {"description": "Execute command on SSH session", "parameters": {"session_id": {"type": "string"}, "command": {"type": "string"}}, "category": "shell"},
+    "ssh_connect": {"description": "Keep an SSH command under a name, without connecting. ssh_exec can use it with a key, not with a password", "parameters": {"host": {"type": "string"}, "user": {"type": "string"}, "password": {"type": "string"}, "key": {"type": "string"}, "port": {"type": "integer", "default": 22}}, "category": "shell"},
+    "ssh_exec": {"description": "Run one command over a kept SSH connection that uses a key", "parameters": {"session_id": {"type": "string"}, "command": {"type": "string"}}, "category": "shell"},
     "reverse_shell_listener": {"description": "Generate reverse shell payloads (bash, python, nc, php, powershell, perl) + listener", "parameters": {"port": {"type": "integer", "default": 4444}}, "category": "shell"},
     "list_sessions": {"description": "List active SSH/shell sessions", "parameters": {}, "category": "shell"},
     # File Ops
@@ -482,7 +483,7 @@ class KaliMCPHandler(BaseHTTPRequestHandler):
             "whatweb_scan": lambda: whatweb_scan(args.get("url","")),
             "wfuzz_scan": lambda: wfuzz_scan(args.get("url",""), args.get("wordlist","/usr/share/wordlists/dirb/common.txt")),
             "searchsploit": lambda: searchsploit(args.get("query","")),
-            "hydra_attack": lambda: hydra_attack(args.get("target",""), args.get("service",""), args.get("user"), args.get("passlist")),
+            "hydra_attack": lambda: hydra_attack(args.get("target",""), args.get("service",""), user=args.get("user"), userlist=args.get("userlist"), passlist=args.get("passlist")),
             "msf_search": lambda: msf_search(args.get("query","")),
             "john_crack": lambda: john_crack(args.get("hashfile",""), args.get("wordlist","/usr/share/wordlists/rockyou.txt"), args.get("format")),
             "hashid": lambda: hashid(args.get("hash_value","")),

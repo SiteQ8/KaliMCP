@@ -201,7 +201,7 @@ pre .k { color: var(--cmd); } pre .n { color: var(--num); }
           <div class="set" id="passwords"><h3>Passwords</h3><dl>
             <div><dt>hashid</dt><dd>Names the kind of a hash. <code>hashid HASH</code></dd></div>
             <div><dt>john_crack</dt><dd>Tries a word list on a file of hashes. <code>john --wordlist=rockyou.txt FILE</code></dd></div>
-            <div><dt>hydra_attack</dt><dd>Tries a file of names and a file of passwords on a login service, four at a time. <code>hydra -t 4 -w 5 -L NAMES -P PASSWORDS TARGET SERVICE</code></dd></div>
+            <div><dt>hydra_attack</dt><dd>Tries a file of passwords on a login service, four at a time, for one name or for a file of names. <code>hydra -t 4 -w 5 -l NAME -P PASSWORDS TARGET SERVICE</code></dd></div>
           </dl></div>
           <div class="set" id="sessions"><h3>Sessions</h3><dl>
             <div><dt>ssh_connect</dt><dd>Keeps an SSH command under a name. It does not connect.</dd></div>
