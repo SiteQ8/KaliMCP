@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
 """
-KaliMCP: Kali Linux Pentesting MCP Server
-Programmatic access to 25+ security tools via Model Context Protocol.
+KaliMCP: 28 Kali Linux tools behind one address, for training and authorised tests.
+It answers the two MCP methods tools/list and tools/call as plain JSON over HTTP.
 
-Categories:
-  Reconnaissance: nmap, masscan, dnsenum, whois, theHarvester
-  Web Application: nikto, dirb, sqlmap, wfuzz, whatweb
-  Exploitation: msfconsole, searchsploit, hydra
-  Wireless: aircrack-ng, reaver
-  Password: john, hashcat, hash-identifier
-  OSINT: sherlock, amass, subfinder
-  Post-Exploitation: linpeas, winpeas, pspy
-  Reporting: structured JSON/HTML report generation
-  Shell Management: SSH sessions, reverse shell listeners
-  File Operations: upload, download, exfil staging
+  recon        nmap, masscan, dnsenum or dnsrecon or fierce, whois, theHarvester
+  osint        subfinder, amass
+  web          whatweb, nikto, gobuster, dirb, wfuzz, sqlmap
+  exploit      searchsploit, a Metasploit search, hydra
+  password     hashid, john
+  shell        SSH commands kept under a name, a listener command as text
+  postexploit  ten read-only checks of this machine, LinPEAS as a download
+  file         a download, and ways to move a file
+  report       a JSON report from a list of findings
+  lab          commands for five practice targets in Docker
 
 Usage:
   python3 kalimcp_server.py [--port 7070] [--docker-mode]
 
+Use it only on systems you own or have written permission to test.
+
 Author: Ali AlEnezi (@SiteQ8)
-License: MIT - For authorized security testing only
+License: MIT
 """
 
 import json, os, socket, subprocess, sys, threading, shutil, tempfile
@@ -302,7 +303,7 @@ def file_download(url, output=None):
 def generate_report(target, findings, report_type="json"):
     """Generate pentest report"""
     report = {
-        "title": f"KaliMCP Penetration Test Report — {target}",
+        "title": f"KaliMCP penetration test report, {target}",
         "generated_by": f"KaliMCP v{VERSION}",
         "author": "Ali AlEnezi (@SiteQ8)",
         "target": target,
@@ -348,37 +349,37 @@ def docker_lab_setup():
     labs = {
         "dvwa": {
             "name": "DVWA (Damn Vulnerable Web App)",
-            "command": "docker run -d -p 8081:80 --name dvwa vulnerables/web-dvwa",
+            "command": "docker run -d -p 127.0.0.1:8081:80 --name dvwa vulnerables/web-dvwa",
             "url": "http://localhost:8081",
             "creds": "admin / password"
         },
         "juiceshop": {
             "name": "OWASP Juice Shop",
-            "command": "docker run -d -p 3000:3000 --name juiceshop bkimminich/juice-shop",
+            "command": "docker run -d -p 127.0.0.1:3000:3000 --name juiceshop bkimminich/juice-shop",
             "url": "http://localhost:3000",
-            "creds": "No default — create account"
+            "creds": "None, make an account"
         },
         "metasploitable": {
-            "name": "Metasploitable 3",
-            "command": "docker run -d -p 8082:80 -p 2222:22 --name metasploitable tleemcjr/metasploitable2",
+            "name": "Metasploitable 2",
+            "command": "docker run -d -p 127.0.0.1:8082:80 -p 127.0.0.1:2222:22 --name metasploitable tleemcjr/metasploitable2",
             "url": "http://localhost:8082",
             "creds": "msfadmin / msfadmin"
         },
         "webgoat": {
             "name": "OWASP WebGoat",
-            "command": "docker run -d -p 8083:8080 --name webgoat webgoat/webgoat",
+            "command": "docker run -d -p 127.0.0.1:8083:8080 --name webgoat webgoat/webgoat",
             "url": "http://localhost:8083/WebGoat",
             "creds": "Register new account"
         },
         "hackazon": {
             "name": "Hackazon",
-            "command": "docker run -d -p 8084:80 --name hackazon ianwijaya/hackazon",
+            "command": "docker run -d -p 127.0.0.1:8084:80 --name hackazon ianwijaya/hackazon",
             "url": "http://localhost:8084",
             "creds": "test@test.com / test"
         }
     }
     return {"labs": labs, "docker_check": shutil.which("docker") is not None,
-            "note": "Run docker commands to spin up vulnerable labs for safe testing"}
+            "note": "These applications are weak on purpose. The commands keep them on this machine."}
 
 def list_sessions():
     """List active sessions"""
@@ -388,11 +389,11 @@ def list_sessions():
 
 TOOLS = {
     # Reconnaissance
-    "nmap_scan": {"description": "Nmap port/service/vuln scan — 8 profiles (quick/default/full/stealth/vuln/os/aggressive/udp)", "parameters": {"target": {"type": "string"}, "scan_type": {"type": "string", "default": "default"}, "ports": {"type": "string"}, "scripts": {"type": "string"}}, "category": "recon"},
-    "masscan_scan": {"description": "Masscan — ultra-fast port scanner (1-65535 in seconds)", "parameters": {"target": {"type": "string"}, "ports": {"type": "string", "default": "1-65535"}, "rate": {"type": "integer", "default": 1000}}, "category": "recon"},
+    "nmap_scan": {"description": "Ports and services of a host, with 8 profiles: quick, default, full, udp, stealth, vuln, os, aggressive", "parameters": {"target": {"type": "string"}, "scan_type": {"type": "string", "default": "default"}, "ports": {"type": "string"}, "scripts": {"type": "string"}}, "category": "recon"},
+    "masscan_scan": {"description": "Every port of a host with masscan", "parameters": {"target": {"type": "string"}, "ports": {"type": "string", "default": "1-65535"}, "rate": {"type": "integer", "default": 1000}}, "category": "recon"},
     "dns_enum": {"description": "DNS enumeration via dnsenum/dnsrecon/fierce", "parameters": {"domain": {"type": "string"}, "tool": {"type": "string", "default": "dnsenum"}}, "category": "recon"},
     "whois_lookup": {"description": "WHOIS domain/IP lookup", "parameters": {"target": {"type": "string"}}, "category": "recon"},
-    "theharvester": {"description": "theHarvester — harvest emails, subdomains, IPs from OSINT sources", "parameters": {"domain": {"type": "string"}, "source": {"type": "string", "default": "all"}}, "category": "recon"},
+    "theharvester": {"description": "Addresses and names a domain has left in public sources, with theHarvester", "parameters": {"domain": {"type": "string"}, "source": {"type": "string", "default": "all"}}, "category": "recon"},
     # Web
     "nikto_scan": {"description": "Nikto web vulnerability scanner", "parameters": {"target": {"type": "string"}}, "category": "web"},
     "dirb_scan": {"description": "DIRB directory brute-force", "parameters": {"url": {"type": "string"}, "wordlist": {"type": "string"}}, "category": "web"},
@@ -401,7 +402,7 @@ TOOLS = {
     "whatweb_scan": {"description": "WhatWeb technology fingerprinting", "parameters": {"url": {"type": "string"}}, "category": "web"},
     "wfuzz_scan": {"description": "Wfuzz web application fuzzer", "parameters": {"url": {"type": "string"}, "wordlist": {"type": "string"}}, "category": "web"},
     # Exploitation
-    "searchsploit": {"description": "SearchSploit — search Exploit-DB for exploits", "parameters": {"query": {"type": "string"}}, "category": "exploit"},
+    "searchsploit": {"description": "Search the local copy of Exploit-DB", "parameters": {"query": {"type": "string"}}, "category": "exploit"},
     "hydra_attack": {"description": "Hydra brute-force (SSH, FTP, HTTP, etc.)", "parameters": {"target": {"type": "string"}, "service": {"type": "string"}, "user": {"type": "string"}, "passlist": {"type": "string"}}, "category": "exploit"},
     "msf_search": {"description": "Metasploit module search", "parameters": {"query": {"type": "string"}}, "category": "exploit"},
     # Password
@@ -424,7 +425,7 @@ TOOLS = {
     # Reporting
     "generate_report": {"description": "Generate structured pentest report (JSON)", "parameters": {"target": {"type": "string"}, "findings": {"type": "array"}}, "category": "report"},
     # Docker Lab
-    "docker_lab_setup": {"description": "Set up Docker-based vulnerable labs (DVWA, Juice Shop, Metasploitable, WebGoat)", "parameters": {}, "category": "lab"},
+    "docker_lab_setup": {"description": "Commands for five practice targets in Docker: DVWA, Juice Shop, WebGoat, Metasploitable 2, Hackazon", "parameters": {}, "category": "lab"},
 }
 
 # ═══ MCP HTTP SERVER ═══
@@ -504,32 +505,22 @@ class KaliMCPHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def log_message(self, f, *a):
-        print(f"[KaliMCP] {datetime.now().strftime('%H:%M:%S')} — {f%a}")
+        print(f"[KaliMCP] {datetime.now().strftime('%H:%M:%S')} {f%a}")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="KaliMCP Server")
     parser.add_argument("--port", type=int, default=7070)
-    parser.add_argument("--docker-mode", action="store_true", help="Docker test mode")
+    parser.add_argument("--docker-mode", action="store_true", help="Say at the start how to get practice targets")
     args = parser.parse_args()
     DOCKER_MODE = args.docker_mode
 
-    banner = f"""
-╔═══════════════════════════════════════════════════════╗
-║  _  __     _ _ __  __  ____ ____                      ║
-║ | |/ /__ _| (_)  \/  |/ ___|  _ \                     ║
-║ | ' // _` | | | |\/| | |   | |_) |                    ║
-║ | . \ (_| | | | |  | | |___|  __/                     ║
-║ |_|\_\__,_|_|_|_|  |_|\____|_|                        ║
-║                                                       ║
-║  Kali Linux Pentesting MCP Server v{VERSION}               ║
-║  {len(TOOLS)} tools · 8 categories · Ali AlEnezi (@SiteQ8)    ║
-║  Port: {args.port} {'· Docker Mode' if DOCKER_MODE else ''}                                     ║
-╚═══════════════════════════════════════════════════════╝
-"""
-    print(banner)
+    print(f"KaliMCP {VERSION}, {len(TOOLS)} tools, listening on port {args.port}")
+    print("Use it only on systems you own or have written permission to test.\n")
+    if DOCKER_MODE:
+        print("Practice targets: call docker_lab_setup for the Docker commands.\n")
     for cat in sorted(set(t["category"] for t in TOOLS.values())):
         cat_tools = [n for n, t in TOOLS.items() if t["category"] == cat]
         print(f"  [{cat:12s}] {', '.join(cat_tools)}")
-    print(f"\n[KaliMCP] Server running on http://0.0.0.0:{args.port}\n")
+    print()
 
     HTTPServer(("0.0.0.0", args.port), KaliMCPHandler).serve_forever()

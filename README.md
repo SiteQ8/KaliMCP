@@ -1,26 +1,23 @@
-<div align="center">
+<!-- logo -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
+    <img src="docs/about/logo.svg" height="84" alt="KaliMCP">
+  </picture>
+</p>
+<!-- /logo -->
 
 # KaliMCP
 
-### Automate Kali Linux Pentesting with MCP
+A small Python server that puts 28 Kali Linux tools behind one address, so a script or a language model can call them by name and read the answer as JSON. It is for training and for authorised tests.
 
-[![Tools](https://img.shields.io/badge/27-MCP_Tools-00ff88?style=flat-square)]()
-[![Categories](https://img.shields.io/badge/8-Categories-00d4ff?style=flat-square)]()
-[![Python](https://img.shields.io/badge/Python-3.9+-3776AB?style=flat-square)]()
-[![Docker](https://img.shields.io/badge/Docker-Test_Mode-2496ED?style=flat-square)]()
-[![License](https://img.shields.io/badge/License-MIT-gold?style=flat-square)]()
+[![The project page: a call to one of the tools and its answer in JSON](docs/about/shot-en.webp)](https://siteq8.github.io/KaliMCP/)
 
-**Live Demo:** [siteq8.github.io/KaliMCP](https://siteq8.github.io/KaliMCP) · **Repo:** [github.com/SiteQ8/KaliMCP](https://github.com/SiteQ8/KaliMCP)
+These are real tools. Use them only on systems you own, on a practice target, or within a scope agreed in writing. Testing a system without permission is a crime in every Gulf state.
 
-Programmatic access to 27 Kali Linux tools via Model Context Protocol.
-SSH and reverse shell management, file operations, Docker test labs.
-Perfect for CTFs, security research, and automated reporting.
+## Run it
 
-</div>
-
----
-
-## Quick Start
+It needs Python 3.9 or later and no library. Most of the tools come with Kali Linux, and one that is missing answers with an error.
 
 ```bash
 git clone https://github.com/SiteQ8/KaliMCP.git
@@ -28,137 +25,131 @@ cd KaliMCP
 python3 scripts/kalimcp_server.py --port 7070
 ```
 
-### Call a Tool
+Ask it what it has, then call a tool:
 
 ```bash
-# Nmap scan with vuln scripts
-curl -X POST http://localhost:7070 \
-  -d '{"method":"tools/call","params":{"name":"nmap_scan","arguments":{"target":"10.10.10.1","scan_type":"vuln"}}}'
+curl http://localhost:7070 -d '{"method":"tools/list"}'
 
-# Search for exploits
-curl -X POST http://localhost:7070 \
-  -d '{"method":"tools/call","params":{"name":"searchsploit","arguments":{"query":"Apache 2.4.49"}}}'
-
-# Generate reverse shell payloads
-curl -X POST http://localhost:7070 \
-  -d '{"method":"tools/call","params":{"name":"reverse_shell_listener","arguments":{"port":4444}}}'
+curl http://localhost:7070 -d '{
+  "method": "tools/call",
+  "params": {"name": "searchsploit", "arguments": {"query": "Apache 2.4.49"}}
+}'
 ```
 
----
+## Before you connect anything to it
 
-## 27 Tools in 8 Categories
+- **Keep it on a machine of its own.** The server listens on every address of the machine and asks for no password, so anyone who reaches the port can run these tools. A virtual machine on a closed network is the right place.
+- **Watch what a model asks for.** The server does what it is told and asks for no approval. If a language model is on the other end, let a person confirm each call that touches a target.
+- **It speaks part of the protocol.** The server answers two methods of MCP, `tools/list` and `tools/call`, as plain JSON over HTTP. A client that expects the full handshake needs a small bridge.
 
-### Reconnaissance (5)
-| Tool | Description |
-|------|-------------|
-| `nmap_scan` | 8 scan profiles: quick, default, full, udp, stealth, vuln, os, aggressive |
-| `masscan_scan` | Ultra-fast full port scan (65535 ports) |
-| `dns_enum` | DNS enumeration via dnsenum, dnsrecon, or fierce |
-| `whois_lookup` | WHOIS domain/IP lookup |
-| `theharvester` | Email, subdomain, IP harvesting from OSINT sources |
+## The tools
 
-### Web Application (6)
-| Tool | Description |
-|------|-------------|
-| `nikto_scan` | Web vulnerability scanner (6700+ tests) |
-| `dirb_scan` | Directory brute-force |
-| `gobuster_scan` | Dir/DNS/vhost enumeration (50 threads) |
-| `sqlmap_scan` | Automated SQL injection detection |
-| `whatweb_scan` | Technology fingerprinting |
-| `wfuzz_scan` | Web application fuzzer |
+In the order of a test. `TARGET`, `DOMAIN` and `URL` stand for what you pass in.
 
-### Exploitation (3)
-| Tool | Description |
-|------|-------------|
-| `searchsploit` | Search Exploit-DB (JSON output with exploit details) |
-| `hydra_attack` | Network brute-force (SSH, FTP, HTTP, SMB, RDP, MySQL) |
-| `msf_search` | Metasploit module search |
+| Tool | What it does | What it runs |
+|---|---|---|
+| **Reconnaissance** | | |
+| `nmap_scan` | Ports and services of a host, with eight profiles: quick, default, full, udp, stealth, vuln, os and aggressive | `nmap -sV -sC -T4 TARGET` |
+| `masscan_scan` | Every port of a host, at 1,000 packets a second | `masscan TARGET -p1-65535 --rate=1000 --open-only` |
+| `dns_enum` | The DNS records of a domain, with dnsenum, dnsrecon or fierce | `dnsenum --noreverse DOMAIN` |
+| `whois_lookup` | Who registered a domain or an address | `whois TARGET` |
+| `theharvester` | Addresses and names a domain has left in public sources | `theHarvester -d DOMAIN -b all -l 200` |
+| **Subdomains** | | |
+| `subfinder_scan` | Subdomains from public sources | `subfinder -d DOMAIN -silent` |
+| `amass_enum` | The same with Amass, in its passive mode | `amass enum -passive -d DOMAIN` |
+| **Web applications** | | |
+| `whatweb_scan` | The software a site runs on | `whatweb -a 3 URL` |
+| `nikto_scan` | Known faults of a web server | `nikto -h TARGET -C all -maxtime 120s` |
+| `gobuster_scan` | Folders, names or virtual hosts from a word list | `gobuster dir -u URL -w common.txt -t 50 --no-error` |
+| `dirb_scan` | Folders from a word list, one request after another | `dirb URL common.txt -r -z 10` |
+| `wfuzz_scan` | Puts each word of a list where the address says FUZZ | `wfuzz -c -z file,common.txt --hc 404 URL` |
+| `sqlmap_scan` | Tests a parameter for SQL injection at the lowest risk | `sqlmap -u URL --batch --level=1 --risk=1 --threads=5` |
+| **Known exploits** | | |
+| `searchsploit` | Searches the local copy of Exploit-DB | `searchsploit --json QUERY` |
+| `msf_search` | Searches the modules of Metasploit, and runs none | `msfconsole -q -x "search QUERY; exit"` |
+| **Passwords** | | |
+| `hashid` | Names the kind of a hash | `hashid HASH` |
+| `john_crack` | Tries a word list on a file of hashes | `john --wordlist=rockyou.txt FILE` |
+| `hydra_attack` | Tries a file of names and a file of passwords on a login service | `hydra -t 4 -w 5 -L NAMES -P PASSWORDS TARGET SERVICE` |
+| **Sessions** | | |
+| `ssh_connect` | Keeps an SSH command under a name, without connecting | |
+| `ssh_exec` | Runs one command over that connection. It needs a key, since it cannot type a password | |
+| `reverse_shell_listener` | Returns a listener command and one-line shells for this machine’s address, as text | |
+| `list_sessions` | Lists the names kept so far | |
+| **On a machine** | | |
+| `enumerate_system` | Ten read-only checks of the machine the server runs on | |
+| `linpeas` | Downloads the LinPEAS script, without running it | |
+| **Files, report and practice** | | |
+| `file_upload` | Returns four ways to move a file, and moves nothing | |
+| `file_download` | Saves a file from an address | `curl -sL -o FILE URL` |
+| `generate_report` | Counts the findings you pass to it by severity, rates the whole and saves a JSON report | |
+| `docker_lab_setup` | Returns the commands of the practice targets below | |
 
-### Password (2)
-| Tool | Description |
-|------|-------------|
-| `john_crack` | John the Ripper with wordlist + format support |
-| `hashid` | Hash type identification |
+Each command is stopped after a set time, from 10 seconds to 5 minutes, and its output is cut at 8,000 characters. Reports and downloads go to `results`.
 
-### OSINT (2)
-| Tool | Description |
-|------|-------------|
-| `subfinder_scan` | Fast passive subdomain discovery |
-| `amass_enum` | Comprehensive DNS intelligence |
+## Practice targets
 
-### Post-Exploitation (2)
-| Tool | Description |
-|------|-------------|
-| `enumerate_system` | Local privesc recon (users, SUID, cron, kernel, network) |
-| `linpeas` | Download latest LinPEAS scanner |
-
-### Shell Management (4)
-| Tool | Description |
-|------|-------------|
-| `ssh_connect` | SSH session with password/key auth |
-| `ssh_exec` | Execute commands on SSH sessions |
-| `reverse_shell_listener` | 6 payload types (bash, python, nc, php, powershell, perl) + listener |
-| `list_sessions` | List active sessions |
-
-### Files + Reporting (4)
-| Tool | Description |
-|------|-------------|
-| `file_upload` | Stage file with transfer methods (HTTP, nc, base64, scp) |
-| `file_download` | Download from URL |
-| `generate_report` | JSON pentest report with severity stats |
-| `docker_lab_setup` | 5 Docker vulnerable labs |
-
----
-
-## Docker Test Mode
-
-Safe practice environments:
+Applications that were made weak for teaching. Each command keeps the target on your own machine, because nobody else should reach it.
 
 ```bash
-# DVWA
-docker run -d -p 8081:80 --name dvwa vulnerables/web-dvwa
+# DVWA, login admin, password
+docker run -d --name dvwa -p 127.0.0.1:8081:80 vulnerables/web-dvwa
 
 # OWASP Juice Shop
-docker run -d -p 3000:3000 --name juice bkimminich/juice-shop
+docker run -d --name juiceshop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
 
-# Metasploitable
-docker run -d -p 8082:80 -p 2222:22 --name meta tleemcjr/metasploitable2
+# OWASP WebGoat, at http://localhost:8083/WebGoat
+docker run -d --name webgoat -p 127.0.0.1:8083:8080 webgoat/webgoat
 
-# WebGoat
-docker run -d -p 8083:8080 --name webgoat webgoat/webgoat
+# Metasploitable 2, login msfadmin, msfadmin
+docker run -d --name metasploitable -p 127.0.0.1:8082:80 -p 127.0.0.1:2222:22 tleemcjr/metasploitable2
+
+# Hackazon, login test@test.com, test
+docker run -d --name hackazon -p 127.0.0.1:8084:80 ianwijaya/hackazon
 ```
 
----
+<!-- about -->
+## The author and the book
 
-## Pentest Workflow
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-```
-1. RECON     → nmap_scan → dns_enum → whois_lookup → theharvester
-2. WEB       → whatweb_scan → gobuster_scan → nikto_scan
-3. VULN      → sqlmap_scan → searchsploit
-4. EXPLOIT   → hydra_attack → ssh_connect
-5. POST      → enumerate_system → linpeas
-6. REPORT    → generate_report
-```
+KaliMCP is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
----
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a tool changes its options or a practice application is abandoned, the list is corrected here, so the book does not send its reader to something that no longer works. It adds:
 
-## Legal Disclaimer
+- The tools of a penetration test in working order, from reconnaissance to the report (chapter 20, Offensive Security and Assurance)
+- Five deliberately weak applications for a student to practise on (chapter 21, People, Culture and Workforce)
+- What a language model can do once it is handed real tools, and what has to be limited (chapter 22, Emerging Technologies)
 
-This tool is for **authorized security testing only**. Always obtain written permission before testing any system you do not own. Unauthorized access to computer systems is illegal.
+The [About page](https://siteq8.github.io/KaliMCP/about/) shows where each of these lands in the book.
 
----
+<br clear="both">
 
-## Demo data
+<div dir="rtl">
 
-Demo data: the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional. This covers the pentest simulation on the web page; the MCP server itself returns real tool output.
+## عن الأداة والكتاب
 
-بيانات تجريبية: النتائج المعروضة هنا عينات ثابتة مضمّنة في الشيفرة لتوضيح طريقة عمل الأداة فقط، وكل العلامات التجارية والنطاقات والجهات الواردة فيها وهمية.
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-## Author
+KaliMCP خادم صغير يضع 28 أداة من Kali Linux خلف عنوان واحد، فيستدعيها برنامج أو نموذج لغوي بأسمائها، وهو للتدريب والاختبارات المصرح بها.
 
-**Ali AlEnezi** · [@SiteQ8](https://github.com/SiteQ8) · [3li.info](https://3li.info)
+أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
 
-Security Architecture Principal 🇰🇼
+تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-GPEN · GWEB · GDSA · GICSP · GCCC · PCI DSS Professional
+حين يتغير أمر في أداة أو يتوقف أحد تطبيقات التدريب تصحح القائمة هنا، فلا يحيل الكتاب قارئه إلى ما لم يعد يعمل.
+
+- أدوات اختبار الاختراق بترتيب عملها، من الاستطلاع إلى التقرير (الفصل 9، أمن التطبيقات والتطوير الآمن)
+- ما يقدر عليه نموذج لغوي حين يعطى أدوات حقيقية وما يجب أن يقيد (الفصل 18، الذكاء الاصطناعي وأمن المعلومات)
+- خمسة تطبيقات ضعيفة عمدا يتدرب عليها الطالب في جهازه (الفصل 19، المسيرة المهنية في أمن المعلومات)
+
+في [صفحة عن الأداة](https://siteq8.github.io/KaliMCP/about/ar/) موضع كل إضافة من فصول الكتاب.
+
+<br clear="both">
+
+</div>
+<!-- /about -->
+
+## License
+
+MIT. See [LICENSE](LICENSE).
