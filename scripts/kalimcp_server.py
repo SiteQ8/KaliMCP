@@ -15,7 +15,7 @@ It answers the two MCP methods tools/list and tools/call as plain JSON over HTTP
   lab          commands for five practice targets in Docker
 
 Usage:
-  python3 kalimcp_server.py [--port 7070] [--docker-mode]
+  python3 kalimcp_server.py [--port 7070] [--host 127.0.0.1] [--docker-mode]
 
 Use it only on systems you own or have written permission to test.
 
@@ -28,6 +28,7 @@ from http.server import HTTPServer, BaseHTTPRequestHandler
 from datetime import datetime
 import argparse, signal, re
 from shlex import quote as q
+from urllib.parse import urlparse
 
 VERSION = "1.0"
 DOCKER_MODE = False
@@ -431,7 +432,20 @@ TOOLS = {
 # ═══ MCP HTTP SERVER ═══
 
 class KaliMCPHandler(BaseHTTPRequestHandler):
+    def other_site(self):
+        """A page of another website must not reach these tools through the visitor's browser."""
+        origin = self.headers.get("Origin")
+        return origin is not None and urlparse(origin).hostname not in ("localhost", "127.0.0.1", "::1")
+
+    def allow_origin(self):
+        origin = self.headers.get("Origin")
+        if origin and not self.other_site():
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+
     def do_POST(self):
+        if self.other_site():
+            self.send_json({"error": "Requests from other websites are refused"}, 403); return
         body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         try: req = json.loads(body)
         except: self.send_json({"error": "Invalid JSON"}, 400); return
@@ -493,13 +507,13 @@ class KaliMCPHandler(BaseHTTPRequestHandler):
     def send_json(self, data, code=200):
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.allow_origin()
         self.end_headers()
         self.wfile.write(json.dumps(data, indent=2, default=str).encode())
 
     def do_OPTIONS(self):
-        self.send_response(200)
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_response(403 if self.other_site() else 200)
+        self.allow_origin()
         self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
@@ -510,11 +524,12 @@ class KaliMCPHandler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="KaliMCP Server")
     parser.add_argument("--port", type=int, default=7070)
+    parser.add_argument("--host", default="127.0.0.1", help="Address to listen on, this machine only if left out")
     parser.add_argument("--docker-mode", action="store_true", help="Say at the start how to get practice targets")
     args = parser.parse_args()
     DOCKER_MODE = args.docker_mode
 
-    print(f"KaliMCP {VERSION}, {len(TOOLS)} tools, listening on port {args.port}")
+    print(f"KaliMCP {VERSION}, {len(TOOLS)} tools, listening on {args.host}:{args.port}")
     print("Use it only on systems you own or have written permission to test.\n")
     if DOCKER_MODE:
         print("Practice targets: call docker_lab_setup for the Docker commands.\n")
@@ -523,4 +538,4 @@ if __name__ == "__main__":
         print(f"  [{cat:12s}] {', '.join(cat_tools)}")
     print()
 
-    HTTPServer(("0.0.0.0", args.port), KaliMCPHandler).serve_forever()
+    HTTPServer((args.host, args.port), KaliMCPHandler).serve_forever()
