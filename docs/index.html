@@ -1,324 +1,51 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
+<!-- head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KaliMCP, 28 Kali Linux tools behind one address</title>
-<meta name="description" content="A small Python server that puts 28 Kali Linux tools behind one address, so a script or a language model can call them by name. For training and authorised tests.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>KaliMCP | Kali’s tools from your own program</title>
+<meta name="description" content="Run Kali’s tools from a script or a language model.">
 <meta name="author" content="Ali AlEnezi">
 <link rel="canonical" href="https://siteq8.github.io/KaliMCP/">
+<link rel="alternate" hreflang="ar" href="https://siteq8.github.io/KaliMCP/ar/">
+<link rel="alternate" hreflang="en" href="https://siteq8.github.io/KaliMCP/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="KaliMCP">
-<meta property="og:description" content="28 Kali Linux tools behind one address, for training and authorised tests.">
+<meta property="og:title" content="KaliMCP | Kali’s tools from your own program">
+<meta property="og:description" content="Run Kali’s tools from a script or a language model.">
 <meta property="og:url" content="https://siteq8.github.io/KaliMCP/">
-<link rel="icon" type="image/svg+xml" href="about/mark.svg">
-<style>
-@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-latin-400.woff2') format('woff2'); }
-@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-latin-600.woff2') format('woff2'); }
-@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF; }
-:root {
-  color-scheme: dark;
-  --bg: #101828; --deep: #0b111d; --panel: #18233a; --line: #2b3a57; --edge: #5b6f94;
-  --ink: #edf2fa; --soft: #b2c0d8; --blue: #5aa9ff; --on: #06162a;
-  --cmd: #a9d2ff; --num: #ffd28a;
-  --face: 'Alexandria', system-ui, sans-serif;
-  --code: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
-  --margin: clamp(20px, 4vw, 40px); --gap: clamp(40px, 5vw, 72px);
-}
-* { box-sizing: border-box; }
-html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 24px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-html, body { overflow-x: clip; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.65 var(--face); }
-h1, h2, h3, p, ul, ol, dl, dd, pre { margin: 0; }
-ul, ol { padding: 0; list-style: none; }
-img { display: block; max-width: 100%; height: auto; }
-a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: .28em; }
-h1, h2, h3 { font-weight: 600; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
-h2 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem); line-height: 1.3; }
-h3 { font-size: 1.125rem; line-height: 1.5; }
-p { text-wrap: pretty; }
-code, pre { font-family: var(--code); }
-code { font-size: .875em; }
-:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-.wrap { width: min(1160px, 100% - 2 * var(--margin)); margin-inline: auto; }
-.skip { position: absolute; inset-inline-start: 12px; top: -80px; z-index: 5; padding: 12px 16px; background: var(--blue); color: var(--on); }
-.skip:focus { top: 12px; }
-.intro { max-width: 62ch; margin-top: 12px; color: var(--soft); }
-
-.top { background: var(--deep); border-bottom: 1px solid var(--line); }
-.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; min-height: 76px; padding-block: 12px; }
-.brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); font-weight: 600; font-size: 1.0625rem; text-decoration: none; }
-.top nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
-.nav { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 400 .9375rem/1.3 var(--face); text-decoration: none; white-space: nowrap; cursor: pointer; }
-.nav:hover { color: var(--blue); text-decoration: underline; }
-.nav:active, .btn:active { opacity: .8; }
-.nw { white-space: nowrap; }
-
-.head { padding-block: clamp(40px, 5vw, 72px); }
-.head .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 40px var(--gap); align-items: center; }
-h1 { font-size: clamp(2.75rem, 1.6rem + 3.6vw, 4.5rem); line-height: 1.1; letter-spacing: -.025em; }
-.lead { margin-top: 20px; max-width: 30em; font-size: clamp(1.0625rem, 1rem + .4vw, 1.25rem); line-height: 1.65; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 32px; }
-.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 24px; background: var(--blue); color: var(--on); font-weight: 600; text-decoration: none; }
-.text { display: inline-flex; align-items: center; min-height: 44px; }
-
-/* a call on top, the answer under it */
-.talk { border: 1px solid var(--line); background: var(--deep); }
-.talk p { padding: 12px 20px; color: var(--soft); font-size: .9375rem; }
-.talk pre { border-top: 1px solid var(--line); background: none; }
-.talk pre + p { border-top: 1px solid var(--line); }
-pre { padding: 16px 20px; overflow-x: auto; background: var(--deep); color: var(--ink); font-size: .875rem; line-height: 1.75; tab-size: 2; }
-pre .k { color: var(--cmd); } pre .n { color: var(--num); }
-
-.part { padding-block: clamp(56px, 7vw, 88px); border-top: 1px solid var(--line); }
-.ref { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 0 var(--gap); margin-top: 40px; align-items: start; }
-.index { position: sticky; top: 24px; border-top: 1px solid var(--line); }
-.index a { display: flex; justify-content: space-between; gap: 12px; padding-block: 8px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: .9375rem; }
-.index a:hover { color: var(--blue); }
-.index span { color: var(--soft); font-variant-numeric: tabular-nums; }
-.set + .set { margin-top: 48px; }
-.set dl { margin-top: 12px; border-top: 1px solid var(--line); }
-.set div { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); gap: 4px 24px; padding-block: 16px; border-bottom: 1px solid var(--line); }
-.set dt { font-family: var(--code); font-size: .9375rem; line-height: 1.75; font-weight: 600; overflow-wrap: anywhere; }
-.set dd code { display: block; margin-top: 4px; color: var(--cmd); overflow-wrap: anywhere; }
-
-.four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px var(--gap); margin-top: 32px; }
-.four p { margin-top: 4px; color: var(--soft); }
-.tinted { background: var(--deep); }
-
-.labs { margin-top: 32px; border-top: 1px solid var(--line); }
-.labs li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px var(--gap); padding-block: 24px; border-bottom: 1px solid var(--line); align-items: start; }
-.labs p { color: var(--soft); }
-.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px var(--gap); margin-top: 32px; align-items: start; }
-.two h3 + pre { margin-top: 12px; }
-
-.foot { padding-block: 40px; background: var(--deep); border-top: 1px solid var(--line); font-size: .9375rem; }
-.foot .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px var(--gap); align-items: start; }
-.foot p { max-width: 68ch; color: var(--soft); }
-.foot ul { display: flex; flex-wrap: wrap; gap: 0 24px; }
-.foot li a { display: inline-flex; align-items: center; min-height: 44px; }
-
-@media (max-width: 940px) {
-  .head .wrap, .ref, .labs li, .two, .foot .wrap { grid-template-columns: minmax(0, 1fr); }
-  .index { display: none; }
-}
-@media (max-width: 720px) {
-  .nav.in { display: none; }
-  .four { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .set div { grid-template-columns: minmax(0, 1fr); }
-  pre { padding: 16px; font-size: .8125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-}
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-</style>
-<meta property="og:image" content="https://siteq8.github.io/KaliMCP/about/share.jpg">
+<meta property="og:image" content="https://siteq8.github.io/KaliMCP/share-en.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="about/guide.css">
+<meta name="theme-color" content="#1d2126">
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
+<link rel="stylesheet" href="page.css">
+<script src="film.js" defer></script>
+<script src="copy.js" defer></script>
+<script src="pick.js" defer></script>
+<!-- /head -->
 </head>
-<body>
-<a class="skip" href="#main">Skip to the content</a>
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="./"><img src="about/mark.svg" width="40" height="40" alt=""><span>KaliMCP</span></a>
-    <nav aria-label="Main">
-      <a class="nav in" href="#tools">The tools</a>
-      <a class="nav in" href="#labs">Practice targets</a>
-      <a class="nav in" href="#run">Run it</a>
-      <a class="nav sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
-      <a class="nav" href="https://github.com/SiteQ8/KaliMCP">GitHub</a>
-      <button type="button" class="nav sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
-    </nav>
-  </div>
-</header>
-<main id="main">
-  <section class="head">
-    <div class="wrap">
-      <div>
-        <h1>KaliMCP</h1>
-        <p class="lead">A small Python server that puts 28 Kali Linux tools behind one address, so a script or a language model can call them by name and read the answer as JSON. It is for training and for authorised tests.</p>
-        <p class="actions"><a class="btn" href="#run">How to run it</a> <a class="text" href="#tools">See the tools</a></p>
-      </div>
-      <div class="talk" id="talk">
-        <p>A call to one of the tools</p>
-        <pre tabindex="0" aria-label="A call"><code>curl http://localhost:7070 -d '{
-  "method": "tools/call",
-  "params": {
-    "name": "generate_report",
-    "arguments": {
-      "target": "10.10.10.5",
-      "findings": [ … ]
-    }
-  }
-}'</code></pre>
-        <p>Its answer for three invented findings, shortened</p>
-        <pre tabindex="0" aria-label="The answer"><code>{
-  <span class="k">"title"</span>: "KaliMCP penetration test report, 10.10.10.5",
-  <span class="k">"statistics"</span>: {
-    <span class="k">"total_findings"</span>: <span class="n">3</span>, <span class="k">"critical"</span>: <span class="n">0</span>,
-    <span class="k">"high"</span>: <span class="n">1</span>, <span class="k">"medium"</span>: <span class="n">1</span>,
-    <span class="k">"low"</span>: <span class="n">1</span>, <span class="k">"info"</span>: <span class="n">0</span>
-  },
-  <span class="k">"risk_rating"</span>: "HIGH"
-}</code></pre>
-      </div>
-    </div>
-  </section>
-
-  <section class="part" id="tools" aria-labelledby="tools-h">
-    <div class="wrap">
-      <h2 id="tools-h">The 28 tools, and what each one runs</h2>
-      <p class="intro">They follow the order of a test, from looking to reporting. The command under a tool is the one it runs with its usual settings.</p>
-      <div class="ref">
-        <nav class="index" aria-label="Groups of tools">
-          <a href="#recon">Reconnaissance <span>5</span></a>
-          <a href="#osint">Subdomains <span>2</span></a>
-          <a href="#web">Web applications <span>6</span></a>
-          <a href="#exploits">Known exploits <span>2</span></a>
-          <a href="#passwords">Passwords <span>3</span></a>
-          <a href="#sessions">Sessions <span>4</span></a>
-          <a href="#inside">On a machine <span>2</span></a>
-          <a href="#files">Files and report <span>3</span></a>
-          <a href="#lab">Practice <span>1</span></a>
-        </nav>
-        <div>
-          <div class="set" id="recon"><h3>Reconnaissance</h3><dl>
-            <div><dt>nmap_scan</dt><dd>Ports and services of a host. Eight profiles: quick, default, full, udp, stealth, vuln, os and aggressive. <code>nmap -sV -sC -T4 TARGET</code></dd></div>
-            <div><dt>masscan_scan</dt><dd>Every port of a host, at 1,000 packets a second. <code>masscan TARGET -p1-65535 --rate=1000 <span class="nw">--open-only</span></code></dd></div>
-            <div><dt>dns_enum</dt><dd>The DNS records of a domain, with dnsenum, dnsrecon or fierce. <code>dnsenum --noreverse DOMAIN</code></dd></div>
-            <div><dt>whois_lookup</dt><dd>Who registered a domain or an address. <code>whois TARGET</code></dd></div>
-            <div><dt>theharvester</dt><dd>Addresses and names a domain has left in public sources. <code>theHarvester -d DOMAIN -b all -l 200</code></dd></div>
-          </dl></div>
-          <div class="set" id="osint"><h3>Subdomains</h3><dl>
-            <div><dt>subfinder_scan</dt><dd>Subdomains from public sources, without touching the target. <code>subfinder -d DOMAIN -silent</code></dd></div>
-            <div><dt>amass_enum</dt><dd>The same question put to Amass, in its passive mode. <code>amass enum -passive -d DOMAIN</code></dd></div>
-          </dl></div>
-          <div class="set" id="web"><h3>Web applications</h3><dl>
-            <div><dt>whatweb_scan</dt><dd>The software a site runs on. <code>whatweb -a 3 URL</code></dd></div>
-            <div><dt>nikto_scan</dt><dd>Known faults of a web server, for two minutes at most. <code>nikto -h TARGET -C all -maxtime 120s</code></dd></div>
-            <div><dt>gobuster_scan</dt><dd>Folders or virtual hosts from a word list. <code>gobuster dir -u URL -w common.txt -t 50 <span class="nw">--no-error</span></code></dd></div>
-            <div><dt>dirb_scan</dt><dd>Folders from a word list, one request after another. <code>dirb URL common.txt -r -z 10</code></dd></div>
-            <div><dt>wfuzz_scan</dt><dd>Puts each word of a list where the address says FUZZ. <code>wfuzz -c -z file,common.txt --hc 404 URL</code></dd></div>
-            <div><dt>sqlmap_scan</dt><dd>Tests a parameter for SQL injection at the lowest risk. <code>sqlmap -u URL --batch --level=1 --risk=1 --threads=5</code></dd></div>
-          </dl></div>
-          <div class="set" id="exploits"><h3>Known exploits</h3><dl>
-            <div><dt>searchsploit</dt><dd>Searches the local copy of Exploit-DB and returns the first 20 entries. <code>searchsploit --json QUERY</code></dd></div>
-            <div><dt>msf_search</dt><dd>Searches the modules of Metasploit, and runs none. <code>msfconsole -q -x "search QUERY; exit"</code></dd></div>
-          </dl></div>
-          <div class="set" id="passwords"><h3>Passwords</h3><dl>
-            <div><dt>hashid</dt><dd>Names the kind of a hash. <code>hashid HASH</code></dd></div>
-            <div><dt>john_crack</dt><dd>Tries a word list on a file of hashes. <code>john --wordlist=rockyou.txt FILE</code></dd></div>
-            <div><dt>hydra_attack</dt><dd>Tries a file of passwords on a login service, four at a time, for one name or for a file of names. <code>hydra -t 4 -w 5 -l NAME -P PASSWORDS TARGET SERVICE</code></dd></div>
-          </dl></div>
-          <div class="set" id="sessions"><h3>Sessions</h3><dl>
-            <div><dt>ssh_connect</dt><dd>Keeps an SSH command under a name. It does not connect.</dd></div>
-            <div><dt>ssh_exec</dt><dd>Runs one command over that connection. It needs a key, since it cannot type a password, and it does not check the key of the host.</dd></div>
-            <div><dt>reverse_shell_listener</dt><dd>Returns a listener command and one-line shells for this machine’s address, as text. It starts nothing.</dd></div>
-            <div><dt>list_sessions</dt><dd>Lists the names kept so far.</dd></div>
-          </dl></div>
-          <div class="set" id="inside"><h3>On a machine</h3><dl>
-            <div><dt>enumerate_system</dt><dd>Ten read-only checks of the machine the server runs on, such as its users, its SUID files and its scheduled jobs.</dd></div>
-            <div><dt>linpeas</dt><dd>Downloads the LinPEAS script to the results folder, without running it.</dd></div>
-          </dl></div>
-          <div class="set" id="files"><h3>Files and report</h3><dl>
-            <div><dt>file_upload</dt><dd>Returns four ways to move a file, and moves nothing.</dd></div>
-            <div><dt>file_download</dt><dd>Saves a file from an address. <code>curl -sL -o FILE URL</code></dd></div>
-            <div><dt>generate_report</dt><dd>Counts the findings you pass to it by severity, rates the whole by the worst of them and saves a JSON report.</dd></div>
-          </dl></div>
-          <div class="set" id="lab"><h3>Practice</h3><dl>
-            <div><dt>docker_lab_setup</dt><dd>Returns the commands of the five practice targets below, and says whether Docker is installed.</dd></div>
-          </dl></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="part tinted" id="before" aria-labelledby="before-h">
-    <div class="wrap">
-      <h2 id="before-h">Before you connect anything to it</h2>
-      <div class="four">
-        <div><h3>Have the permission in writing</h3><p>These are real tools. Use them on systems you own, on a practice target or within a scope agreed in writing.</p></div>
-        <div><h3>Keep it to yourself</h3><p>The server listens on this machine only and refuses other websites. It asks for no password, so if you open it with <code>--host</code>, do that inside a virtual machine on a closed network.</p></div>
-        <div><h3>Watch what a model asks for</h3><p>The server does what it is told and asks for no approval. If a language model is on the other end, let a person confirm each call that touches a target.</p></div>
-        <div><h3>Know the limits</h3><p>Each command is stopped after a set time, from 10 seconds to 5 minutes, and its output is cut at 8,000 characters.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="part" id="labs" aria-labelledby="labs-h">
-    <div class="wrap">
-      <h2 id="labs-h">Five targets to practise on</h2>
-      <p class="intro">Applications that were made weak for teaching. Each command keeps the target on your own machine, because nobody else should reach it.</p>
-      <ul class="labs">
-        <li><div><h3>DVWA</h3><p>The classic faults of a web application, at several levels of difficulty. Name <code>admin</code>, password <code>password</code>.</p></div><pre tabindex="0" aria-label="Command for DVWA"><code>docker run -d --name dvwa \
-  -p 127.0.0.1:8081:80 vulnerables/web-dvwa</code></pre></li>
-        <li><div><h3>OWASP Juice Shop</h3><p>A modern shop with faults in its pages and its API. Make an account first.</p></div><pre tabindex="0" aria-label="Command for Juice Shop"><code>docker run -d --name juiceshop \
-  -p 127.0.0.1:3000:3000 bkimminich/juice-shop</code></pre></li>
-        <li><div><h3>OWASP WebGoat</h3><p>Lessons that explain each fault before you try it. Make an account first.</p></div><pre tabindex="0" aria-label="Command for WebGoat"><code>docker run -d --name webgoat \
-  -p 127.0.0.1:8083:8080 webgoat/webgoat</code></pre></li>
-        <li><div><h3>Metasploitable 2</h3><p>A whole Linux machine with old services. Name <code>msfadmin</code>, password <code>msfadmin</code>.</p></div><pre tabindex="0" aria-label="Command for Metasploitable 2"><code>docker run -d --name metasploitable \
-  -p 127.0.0.1:8082:80 -p 127.0.0.1:2222:22 \
-  tleemcjr/metasploitable2</code></pre></li>
-        <li><div><h3>Hackazon</h3><p>A shop with the faults of a real one. Name <code>test@test.com</code>, password <code>test</code>.</p></div><pre tabindex="0" aria-label="Command for Hackazon"><code>docker run -d --name hackazon \
-  -p 127.0.0.1:8084:80 ianwijaya/hackazon</code></pre></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="part" id="run" aria-labelledby="run-h">
-    <div class="wrap">
-      <h2 id="run-h">Run it</h2>
-      <p class="intro">It needs Python 3.9 or later and no library. Most of the tools come with Kali Linux, and one that is missing answers with an error.</p>
-      <p class="intro">MCP is the Model Context Protocol, by which a language model calls tools. The server answers two of its methods, <code>tools/list</code> and <code>tools/call</code>, as plain JSON over HTTP, so a client that expects the full handshake needs a small bridge.</p>
-      <div class="two">
-        <div><h3>Start the server</h3><pre tabindex="0" aria-label="Commands to start the server"><code>git clone https://github.com/SiteQ8/KaliMCP.git
+<body class="f-exchange">
+<a class="skip" href="#tools">Skip to the tools</a>
+<header class="bar"><div class="wrap"><a class="who" href="https://github.3li.info/">Tools by Ali AlEnezi</a><nav><a class="code" href="https://github.com/SiteQ8/KaliMCP">Code</a><a href="ar/" lang="ar" hreflang="ar">العربية</a></nav></div></header>
+<main>
+  <div class="hero wrap"><h1 dir="ltr">KaliMCP</h1><p class="ask">A small server on your machine that puts Kali’s tools behind one address. Your program or a language model asks for a tool by its name and gets the answer back as JSON.</p>
+    <figure class="film"><video src="flow.mp4" poster="flow.jpg" data-phone="flow-phone" width="1674" height="906" loop muted playsinline preload="metadata" aria-label="About ten seconds of KaliMCP on a machine without Kali: the server starts and names its 28 tools, writes the command of a practice target, and saves a report rated HIGH"></video><button type="button" hidden></button><figcaption>The server really answering, on a machine without Kali, so there is no scan here. It starts and names its tools, writes the command of a practice target, then rates three made-up findings and saves the report.</figcaption></figure></div>
+  <section class="s wrap"><div class="lead"><h2>One call, from beginning to end</h2><p>The client sends the name of a tool and what it needs. The server builds the command, runs it, waits, and hands back what the tool printed.</p></div><div class="seq n3"><span class="v c0" aria-hidden="true"></span><span class="v c1" aria-hidden="true"></span><span class="v c2" aria-hidden="true"></span><p class="p c0">The client<small>your program or a model</small></p><p class="p c1">KaliMCP<small>on your machine, port 7070</small></p><p class="p c2">The target<small>a system you may test</small></p><p class="on o0 r2">A person approves before this call</p><p class="m a01 r3">asks <code dir="ltr">nmap_scan</code></p><p class="m a12 r4">runs <code dir="ltr">nmap -sV -sC -T4 TARGET</code></p><p class="m a12 back r5">what the tool printed comes back</p><p class="m a01 back r6">the answer comes back as JSON</p></div>
+    <div class="cmd has" data-done="Copied"><pre tabindex="0">curl -s localhost:7070 -d '{"method": "tools/call", "params": {"name": "nmap_scan", "arguments": {"target": "TARGET"}}}'</pre><button type="button" hidden>Copy</button></div></section>
+  <section class="s wrap" id="tools"><h2>The tools, in the order of a test</h2><p>From reconnaissance to the report. Beside each stands the command the server runs and the longest it will wait, in seconds.</p>
+    <div class="pick" hidden><button type="button" aria-pressed="true" data-k="">All</button><button type="button" aria-pressed="false" data-k="target">Touches the target</button><button type="button" aria-pressed="false" data-k="net">Asks public services</button><button type="button" aria-pressed="false" data-k="here">Works on your machine</button><button type="button" aria-pressed="false" data-k="text">Returns text only</button></div>
+    <section class="grp"><h3>Reconnaissance</h3><ul><li data-t="target"><b>nmap_scan</b><span>The open ports of a host and what answers on them. It has eight profiles, from quick to aggressive.</span><code>nmap -sV -sC -T4 TARGET</code><span class="k target">Touches the target</span><span class="w">300 s</span></li><li data-t="target"><b>masscan_scan</b><span>Every port of a host, at 1,000 packets a second.</span><code>masscan TARGET -p1-65535 --rate=1000 --open-only</code><span class="k target">Touches the target</span><span class="w">180 s</span></li><li data-t="target"><b>dns_enum</b><span>The DNS records of a domain, with dnsenum, dnsrecon or fierce.</span><code>dnsenum --noreverse DOMAIN</code><span class="k target">Touches the target</span><span class="w">120 s</span></li><li data-t="net"><b>whois_lookup</b><span>Who registered a domain or an address.</span><code>whois TARGET</code><span class="k net">Asks public services</span><span class="w">30 s</span></li><li data-t="net"><b>theharvester</b><span>Addresses and names that a domain has left in public sources.</span><code>theHarvester -d DOMAIN -b all -l 200</code><span class="k net">Asks public services</span><span class="w">120 s</span></li></ul></section><section class="grp"><h3>Subdomains</h3><ul><li data-t="net"><b>subfinder_scan</b><span>Subdomains from public sources, without touching the target.</span><code>subfinder -d DOMAIN -silent</code><span class="k net">Asks public services</span><span class="w">90 s</span></li><li data-t="net"><b>amass_enum</b><span>The same question put to Amass, in its passive mode.</span><code>amass enum -passive -d DOMAIN</code><span class="k net">Asks public services</span><span class="w">180 s</span></li></ul></section><section class="grp"><h3>Web applications</h3><ul><li data-t="target"><b>whatweb_scan</b><span>The software a site runs on.</span><code>whatweb -a 3 URL</code><span class="k target">Touches the target</span><span class="w">60 s</span></li><li data-t="target"><b>nikto_scan</b><span>Known faults of a web server, for two minutes at most.</span><code>nikto -h TARGET -C all -maxtime 120s</code><span class="k target">Touches the target</span><span class="w">180 s</span></li><li data-t="target"><b>gobuster_scan</b><span>Folders or virtual hosts, guessed from a word list.</span><code>gobuster dir -u URL -w common.txt -t 50 --no-error</code><span class="k target">Touches the target</span><span class="w">180 s</span></li><li data-t="target"><b>dirb_scan</b><span>Folders from a word list, one request after another.</span><code>dirb URL common.txt -r -z 10</code><span class="k target">Touches the target</span><span class="w">180 s</span></li><li data-t="target"><b>wfuzz_scan</b><span>Puts each word of a list where the address says FUZZ.</span><code>wfuzz -c -z file,common.txt --hc 404 URL</code><span class="k target">Touches the target</span><span class="w">120 s</span></li><li data-t="target"><b>sqlmap_scan</b><span>Tests a parameter for SQL injection, at the lowest risk.</span><code>sqlmap -u URL --batch --level=1 --risk=1 --threads=5</code><span class="k target">Touches the target</span><span class="w">180 s</span></li></ul></section><section class="grp"><h3>Known exploits</h3><ul><li data-t="here"><b>searchsploit</b><span>Searches your copy of Exploit-DB and returns the first 20 entries.</span><code>searchsploit --json QUERY</code><span class="k here">Works on your machine</span><span class="w">30 s</span></li><li data-t="here"><b>msf_search</b><span>Searches the modules of Metasploit, and runs none.</span><code>msfconsole -q -x "search QUERY; exit"</code><span class="k here">Works on your machine</span><span class="w">60 s</span></li></ul></section><section class="grp"><h3>Passwords</h3><ul><li data-t="here"><b>hashid</b><span>Names the kind of a hash.</span><code>hashid HASH</code><span class="k here">Works on your machine</span><span class="w">20 s</span></li><li data-t="here"><b>john_crack</b><span>Tries a word list on a file of hashes.</span><code>john --wordlist=rockyou.txt FILE</code><span class="k here">Works on your machine</span><span class="w">300 s</span></li><li data-t="target"><b>hydra_attack</b><span>Tries a file of passwords on a login service, four at a time, for one name or a file of names.</span><code>hydra -t 4 -w 5 -l NAME -P PASSWORDS TARGET SERVICE</code><span class="k target">Touches the target</span><span class="w">300 s</span></li></ul></section><section class="grp"><h3>Sessions</h3><ul><li data-t="text"><b>ssh_connect</b><span>Keeps an SSH command under a name. It does not connect.</span><code>ssh -o StrictHostKeyChecking=no -p 22 NAME@HOST</code><span class="k text">Returns text only</span><span class="w"></span></li><li data-t="target"><b>ssh_exec</b><span>Runs one command over that connection, with a key and never a password.</span><code>ssh -o StrictHostKeyChecking=no -p 22 NAME@HOST COMMAND</code><span class="k target">Touches the target</span><span class="w">60 s</span></li><li data-t="text"><b>reverse_shell_listener</b><span>The text of a listener command and of shells for your own address. It starts nothing.</span><code>nc -lvnp 4444</code><span class="k text">Returns text only</span><span class="w"></span></li><li data-t="text"><b>list_sessions</b><span>The names kept so far.</span><code>{"sessions": {}, "count": 0}</code><span class="k text">Returns text only</span><span class="w"></span></li></ul></section><section class="grp"><h3>On a machine</h3><ul><li data-t="here"><b>enumerate_system</b><span>Ten read-only checks of the machine the server runs on, such as its users and scheduled jobs.</span><code>hostname, uname -a, sudo -l, ip addr show, ss -tlnp …</code><span class="k here">Works on your machine</span><span class="w">100 s</span></li><li data-t="net"><b>linpeas</b><span>Downloads the LinPEAS script to the results folder. It does not run it.</span><code>curl -sL https://github.com/carlospolop/PEASS-ng/releases/latest/download/linpeas.sh -o ./results/linpeas.sh</code><span class="k net">Asks public services</span><span class="w">120 s</span></li></ul></section><section class="grp"><h3>Files and report</h3><ul><li data-t="text"><b>file_upload</b><span>Four ways to move a file. It moves nothing itself.</span><code>scp FILE user@target:/tmp/</code><span class="k text">Returns text only</span><span class="w"></span></li><li data-t="net"><b>file_download</b><span>Saves a file from an address you give it.</span><code>curl -sL -o FILE URL</code><span class="k net">Asks public services</span><span class="w">60 s</span></li><li data-t="here"><b>generate_report</b><span>Counts your findings by severity, rates the whole by the worst of them and saves a JSON report.</span><code>"risk_rating": "HIGH", "saved_to": "./results/report_TARGET_….json"</code><span class="k here">Works on your machine</span><span class="w"></span></li></ul></section><section class="grp"><h3>Practice</h3><ul><li data-t="text"><b>docker_lab_setup</b><span>The commands of five weak targets made for practice.</span><code>docker run -d -p 127.0.0.1:3000:3000 --name juiceshop bkimminich/juice-shop</code><span class="k text">Returns text only</span><span class="w"></span></li></ul></section></section>
+  <section class="s wrap halves"><div><h2>Start it</h2><p>Python 3.9 or later is all it needs. The tools themselves come with Kali Linux, and one that is missing answers with an error.</p><div class="cmd has" data-done="Copied"><pre tabindex="0">git clone https://github.com/SiteQ8/KaliMCP.git
 cd KaliMCP
-python3 scripts/kalimcp_server.py --port 7070</code></pre></div>
-        <div><h3>Ask it what it has</h3><pre tabindex="0" aria-label="Command to list the tools"><code>curl http://localhost:7070 \
-  -d '{"method":"tools/list"}'</code></pre></div>
-      </div>
-    </div>
-  </section>
+python3 scripts/kalimcp_server.py</pre><button type="button" hidden>Copy</button></div><p>Then ask it what it has:</p><div class="cmd has" data-done="Copied"><pre tabindex="0">curl -s localhost:7070 -d '{"method": "tools/list"}'</pre><button type="button" hidden>Copy</button></div></div>
+    <div><h2>Practice targets</h2><p>The tool <code>docker_lab_setup</code> hands you the commands of five applications that were made weak for teaching: DVWA, Juice Shop, WebGoat, Metasploitable 2 and Hackazon. They stay on your own machine.</p></div></section>
+  <section class="s wrap two"><h2>Before you connect a language model</h2><ul class="limits"><li>The server asks for no password and does not ask who you are. Whoever can reach it can use everything in it.</li><li>It answers your own machine only and refuses other websites. Open it to others with <code>--host</code> only inside a virtual network of your own.</li><li>Require a person’s approval before every tool that touches the target, and test nothing without permission in writing. That is a crime in every Gulf state.</li><li>It understands two requests of MCP, <code>tools/list</code> and <code>tools/call</code>, as plain JSON over HTTP. A client that expects the full handshake needs a small bridge, and a long answer is cut at 8,000 characters.</li></ul></section>
+  <section class="s wrap two"><h2>In the book</h2><p>Chapter 22 of my textbook, <a href="https://cyberingulf.3li.info/">Cybersecurity in the Gulf</a>, says that an agent should hold the least privilege its work needs. This server shows why, because it hands a model whatever it asks for. The permission in writing behind every test is where chapter 20 begins.</p></section>
 </main>
-<footer class="foot">
-  <div class="wrap">
-    <p>KaliMCP is by <a href="https://3li.info">Ali AlEnezi</a> and does not represent Kali Linux. Use it only on systems you own or have written permission to test.</p>
-    <ul>
-      <li><a href="https://github.com/SiteQ8/KaliMCP/issues">Report a fault</a></li>
-      <li><a href="https://github.com/SiteQ8/KaliMCP/blob/main/LICENSE">MIT licence</a></li>
-    </ul>
-  </div>
-</footer>
-<!-- guide -->
-<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
-  <div class="sq-in">
-    <img src="about/mark.svg" width="52" height="52" alt="">
-    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
-    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">KaliMCP عمل مستقل لعلي العنزي ولا يمثل Kali Linux، وهو يشغل أدوات اختبار حقيقية، فلا تستخدمه إلا على أنظمة تملكها أو لديك إذن خطي باختبارها.</span><span data-l="en" lang="en" dir="ltr">KaliMCP is independent work by Ali AlEnezi and does not represent Kali Linux. It runs real testing tools, so use it only on systems you own or have written permission to test.</span></p>
-    <div class="sq-go">
-      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
-      <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
-      <button type="button" class="sq-text" data-sq-lang><span data-l="ar" lang="ar" dir="rtl">English</span><span data-l="en" lang="en" dir="ltr">العربية</span></button>
-    </div>
-  </div>
-</dialog>
-<dialog class="sq sq-tour" id="sq-tour" aria-label="جولة في الأداة | A tour of the tool">
-  <div class="sq-ring" aria-hidden="true"></div>
-  <div class="sq-card">
-    <p class="sq-n"></p>
-    <div aria-live="polite">
-      <div class="sq-step" data-at="#talk" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الطلب وجوابه</span><span data-l="en" lang="en" dir="ltr">A call and its answer</span></h2><p><span data-l="ar" lang="ar" dir="rtl">هكذا تستدعى الأداة باسمها، وهذا ما يعود منها.</span><span data-l="en" lang="en" dir="ltr">This is how a tool is called by its name, and what comes back.</span></p></div>
-      <div class="sq-step" data-at="#tools" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأدوات وأوامرها</span><span data-l="en" lang="en" dir="ltr">The tools and their commands</span></h2><p><span data-l="ar" lang="ar" dir="rtl">الأدوات مرتبة على مراحل الاختبار، وتحت الأداة الأمر الذي تنفذه بإعداداتها المعتادة.</span><span data-l="en" lang="en" dir="ltr">The tools follow the order of a test. Under a tool is the command it runs with its usual settings.</span></p></div>
-      <div class="sq-step" data-at="#before" hidden><h2><span data-l="ar" lang="ar" dir="rtl">قبل أن تصله بشيء</span><span data-l="en" lang="en" dir="ltr">Before you connect anything</span></h2><p><span data-l="ar" lang="ar" dir="rtl">لا يطلب الخادم كلمة مرور ولا موافقة، لذلك لا يستقبل إلا ما يأتي من جهازك.</span><span data-l="en" lang="en" dir="ltr">The server asks for no password and no approval, so it only hears your own machine.</span></p></div>
-      <div class="sq-step" data-at="#labs" hidden><h2><span data-l="ar" lang="ar" dir="rtl">أهداف للتدريب</span><span data-l="en" lang="en" dir="ltr">Practice targets</span></h2><p><span data-l="ar" lang="ar" dir="rtl">خمسة تطبيقات صنعت ضعيفة للتعليم، وتبقى داخل جهازك.</span><span data-l="en" lang="en" dir="ltr">Five applications made weak for teaching, which stay on your own machine.</span></p></div>
-      <div class="sq-step" data-at="#run" hidden><h2><span data-l="ar" lang="ar" dir="rtl">التشغيل</span><span data-l="en" lang="en" dir="ltr">Run it</span></h2><p><span data-l="ar" lang="ar" dir="rtl">شغل الخادم، ثم اسأله عما عنده من أدوات.</span><span data-l="en" lang="en" dir="ltr">Start the server, then ask it which tools it has.</span></p></div>
-    </div>
-    <div class="sq-go">
-      <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>
-      <button type="button" class="sq-text" data-back><span data-l="ar" lang="ar" dir="rtl">السابق</span><span data-l="en" lang="en" dir="ltr">Back</span></button>
-      <button type="button" class="sq-text" data-end><span data-l="ar" lang="ar" dir="rtl">إنهاء الجولة</span><span data-l="en" lang="en" dir="ltr">End the tour</span></button>
-    </div>
-  </div>
-</dialog>
-<script src="about/guide.js" data-key="kalimcp-notice" defer></script>
-<!-- /guide -->
+<footer class="foot"><div class="wrap"><div><p>KaliMCP is the work of <a href="https://3li.info">Ali AlEnezi</a>, a senior security architect in Kuwait. It does not represent Kali Linux.</p><p>It runs real testing tools. Use it only on systems you own or have written permission to test.</p></div><ul><li><a href="https://github.com/SiteQ8/KaliMCP">Code on GitHub</a></li><li><a href="https://github.3li.info/">My other tools</a></li></ul></div></footer>
+<!-- notice -->
+<dialog class="note" id="note" aria-labelledby="note-h"><h2 id="note-h">Disclaimer</h2><p>KaliMCP is independent work by Ali AlEnezi and does not represent Kali Linux. It runs real testing tools, so use it only on systems you own or have written permission to test.</p><button type="button" autofocus>Continue</button></dialog>
+<!-- /notice -->
 </body>
 </html>

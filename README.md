@@ -1,17 +1,14 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
-    <img src="docs/about/logo.svg" height="84" alt="KaliMCP">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="docs/about/mark.svg" width="36" height="36" alt="" align="center"> KaliMCP
 
-# KaliMCP
+<!-- film -->
+![About ten seconds of KaliMCP on a machine without Kali: the server starts and names its 28 tools, writes the command of a practice target, and saves a report rated HIGH](docs/flow.gif)
 
-A small Python server that puts 28 Kali Linux tools behind one address, so a script or a language model can call them by name and read the answer as JSON. It is for training and for authorised tests.
+Run Kali’s tools from a script or a language model.
 
-[![The project page: a call to one of the tools and its answer in JSON](docs/about/shot-en.webp)](https://siteq8.github.io/KaliMCP/)
+**[How it works](https://siteq8.github.io/KaliMCP/)** | [بالعربية](#بالعربية)
+<!-- /film -->
+
+A small Python server puts 28 of them behind one address. Each is called by its name and answers in JSON. It is for training and for authorised tests. In the film it answers on a machine without Kali, so there is no scan in it.
 
 These are real tools. Use them only on systems you own, on a practice target, or within a scope agreed in writing. Testing a system without permission is a crime in every Gulf state.
 
@@ -102,7 +99,8 @@ docker run -d --name juiceshop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
 docker run -d --name webgoat -p 127.0.0.1:8083:8080 webgoat/webgoat
 
 # Metasploitable 2, name msfadmin, password msfadmin
-docker run -d --name metasploitable -p 127.0.0.1:8082:80 -p 127.0.0.1:2222:22 tleemcjr/metasploitable2
+docker run -d --name metasploitable -p 127.0.0.1:8082:80 \
+  -p 127.0.0.1:2222:22 tleemcjr/metasploitable2
 
 # Hackazon, name test@test.com, password test
 docker run -d --name hackazon -p 127.0.0.1:8084:80 ianwijaya/hackazon
@@ -113,41 +111,31 @@ docker run -d --name hackazon -p 127.0.0.1:8084:80 ianwijaya/hackazon
 `python3 -m unittest discover tests` reads the command each tool would run, compares it with the one on the page, and runs none of them.
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-KaliMCP is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+Chapter 22 of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), says that an agent should hold the least privilege its work needs. This server shows why, because it hands a model whatever it asks for. The permission in writing behind every test is where chapter 20 begins.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The list is corrected whenever a tool changes its options or a practice application is abandoned, so the book does not send its reader to something that no longer works. It adds:
-
-- The tools of a penetration test in working order, from reconnaissance to the report (chapter 20, Offensive Security and Assurance)
-- Five deliberately weak applications for a student to practise on (chapter 21, People, Culture and Workforce)
-- What a language model can do once it is handed real tools, and what has to be limited (chapter 22, Emerging Technologies)
-
-The [About page](https://siteq8.github.io/KaliMCP/about/) shows where each of these lands in the book.
+KaliMCP is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+شغل أدوات Kali من برنامجك أو من نموذج لغوي.
 
-&rlm;KaliMCP خادم صغير يضع 28 أداة من Kali Linux خلف عنوان واحد، فيستدعيها برنامج أو نموذج لغوي بأسمائها، وهو للتدريب والاختبارات المصرح بها.
+**[شرحها](https://siteq8.github.io/KaliMCP/ar/)**
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+في الفصل 18 من كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) أن كل فعل له أثر يمر بموافقة إنسان، وهذا الخادم يريك لماذا، فهو يعطي النموذج كل ما يطلبه، وأهداف التدريب الخمسة تكفي لبدء المختبر المنزلي الذي يشرحه الفصل 19.
 
-تصحح القائمة كلما تغير أمر في أداة أو توقف أحد تطبيقات التدريب، فلا يحيل الكتاب قارئه إلى ما لم يعد يعمل.
-
-- أدوات اختبار الاختراق بترتيب عملها، من الاستطلاع إلى التقرير (الفصل 9، أمن التطبيقات والتطوير الآمن)
-- ما يقدر عليه نموذج لغوي حين يعطى أدوات حقيقية وما يجب أن يقيد (الفصل 18، الذكاء الاصطناعي وأمن المعلومات)
-- خمسة تطبيقات ضعيفة عمدا يتدرب عليها الطالب في جهازه (الفصل 19، المسيرة المهنية في أمن المعلومات)
-
-في [صفحة عن الأداة](https://siteq8.github.io/KaliMCP/about/ar/) موضع كل إضافة من فصول الكتاب.
+&rlm;KaliMCP من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 
